@@ -1,0 +1,42 @@
+name: ARIA OS - Genesis Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - genesis/bootstrap
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build ARIA OS
+        run: |
+          docker run --rm --privileged \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            debian:trixie \
+            bash -c '
+              apt-get update &&
+              apt-get install -y \
+                sudo live-build debootstrap \
+                xorriso squashfs-tools \
+                ca-certificates &&
+              bash scripts/build.sh
+            '
+
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: ARIA-OS-Genesis-amd64
+          path: dist/*.iso
+          if-no-files-found: error
+          retention-days: 7

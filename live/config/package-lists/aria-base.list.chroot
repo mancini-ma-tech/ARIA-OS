@@ -1,0 +1,146 @@
+
+# === KERNEL & LIVE SYSTEM ===
+linux-image-amd64
+live-boot
+live-config
+live-config-systemd
+systemd-sysv
+systemd-timesyncd
+udev
+sudo
+dbus
+dbus-user-session
+
+# === SYSTEM UTILITIES ===
+bash
+bash-completion
+coreutils
+util-linux
+findutils
+grep
+sed
+gawk
+less
+nano
+vim-tiny
+procps
+htop
+fastfetch
+file
+locales
+tzdata
+man-db
+
+# === PACKAGE MANAGEMENT ===
+apt
+dpkg
+ca-certificates
+gnupg
+packagekit
+
+# === NETWORKING ===
+network-manager
+network-manager-gnome
+iproute2
+iputils-ping
+curl
+wget
+dnsutils
+openssh-client
+wireless-regdb
+wpasupplicant
+
+# === HARDWARE & FIRMWARE ===
+pciutils
+usbutils
+firmware-linux
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-amd-graphics
+firmware-misc-nonfree
+intel-microcode
+amd64-microcode
+mesa-utils
+libgl1-mesa-dri
+mesa-vulkan-drivers
+
+# === AUDIO ===
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+alsa-utils
+pavucontrol
+
+# === BLUETOOTH ===
+bluez
+bluedevil
+
+# === FILESYSTEMS ===
+udisks2
+dosfstools
+exfatprogs
+ntfs-3g
+e2fsprogs
+btrfs-progs
+fuse3
+
+# === ARCHIVES ===
+zip
+unzip
+7zip
+tar
+gzip
+xz-utils
+zstd
+
+# === DESKTOP & WAYLAND ===
+plasma-desktop
+plasma-workspace
+kwin-wayland
+sddm
+xwayland
+plasma-nm
+powerdevil
+polkit-kde-agent-1
+xdg-desktop-portal
+xdg-desktop-portal-kde
+xdg-user-dirs
+xdg-utils
+
+# === DESKTOP APPLICATIONS ===
+dolphin
+konsole
+kate
+ark
+gwenview
+okular
+spectacle
+kcalc
+plasma-systemmonitor
+
+# === WEB BROWSER ===
+google-chrome-stable
+
+# === MULTIMEDIA ===
+ffmpeg
+vlc
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav
+
+# === FONTS ===
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-dejavu
+fonts-liberation
+fonts-firacode
+
+# === DEVELOPMENT ===
+git
+python3
+python3-pip
+python3-venv
