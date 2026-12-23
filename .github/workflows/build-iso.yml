@@ -37,8 +37,9 @@ jobs:
               bash scripts/build.sh
             '
 
-      - name: Generate SHA256 checksum
+            - name: Generate SHA256 checksum
         run: |
+          sudo chown -R "$(id -u):$(id -g)" dist
           cd dist
           sha256sum *.iso > SHA256SUMS
 
