@@ -40,7 +40,6 @@ packagekit
 
 # === NETWORKING ===
 network-manager
-network-manager-gnome
 iproute2
 iputils-ping
 curl
@@ -116,7 +115,7 @@ kate
 ark
 gwenview
 okular
-spectacle
+kde-spectacle
 kcalc
 plasma-systemmonitor
 

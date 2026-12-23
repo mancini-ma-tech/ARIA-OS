@@ -1,10 +1,12 @@
+
 name: ARIA OS - Genesis Build
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - genesis/bootstrap
+      - main
+      - 'genesis/**'
 
 permissions:
   contents: read
@@ -30,13 +32,23 @@ jobs:
                 sudo live-build debootstrap \
                 xorriso squashfs-tools \
                 ca-certificates &&
+              chmod +x live/auto/config &&
+              chmod +x live/config/hooks/live/*.hook.chroot &&
               bash scripts/build.sh
             '
+
+      - name: Generate SHA256 checksum
+        run: |
+          cd dist
+          sha256sum *.iso > SHA256SUMS
 
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
           name: ARIA-OS-Genesis-amd64
-          path: dist/*.iso
+          path: |
+            dist/*.iso
+            dist/SHA256SUMS
           if-no-files-found: error
           retention-days: 7
+          compression-level: 0
