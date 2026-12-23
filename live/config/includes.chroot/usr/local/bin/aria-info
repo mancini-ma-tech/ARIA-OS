@@ -1,0 +1,23 @@
+
+#!/bin/bash
+
+PURPLE='\033[38;5;141m'
+RESET='\033[0m'
+
+echo -e "${PURPLE}"
+echo "    _    ____  ___    _    "
+echo "   / \  |  _ \|_ _|  / \   "
+echo "  / _ \ | |_) || |  / _ \  "
+echo " / ___ \|  _ < | | / ___ \ "
+echo "/_/   \_\_| \_\___/_/   \_\\"
+echo -e "${RESET}"
+
+echo "ARIA OS — Project Genesis"
+echo "Version: 0.1.0"
+echo "Kernel: $(uname -r)"
+echo "Architecture: $(uname -m)"
+echo "Hostname: $(hostname)"
+echo "Desktop: ${XDG_CURRENT_DESKTOP:-TTY}"
+echo "Session: ${XDG_SESSION_TYPE:-Unknown}"
+echo
+free -h
