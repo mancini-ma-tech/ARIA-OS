@@ -1,6 +1,16 @@
 """Boot the original ISO. Require a response from the Live session probe."""
-import re, json, pathlib, shutil, socket, subprocess, time
+import os, re, json, pathlib, shutil, socket, subprocess, time
 from PIL import Image
+
+def read_screen(shot, *options):
+    try:
+        return subprocess.check_output(
+            ["tesseract", str(shot), "stdout", *options],
+            env=dict(os.environ, OMP_THREAD_LIMIT="1"),
+            text=True, timeout=30).lower()
+    except subprocess.TimeoutExpired:
+        print(f"OCR timeout on {shot}, waiting for next frame", flush=True)
+        return ""
 
 def visible_desktop(path):
     # Reject black frames, splash-only screens and missing desktop panel.
@@ -62,9 +72,7 @@ try:
         time.sleep(20)
         shot = capture("boot-%02d" % n)
         if not selected and n <= 6:
-            menu = subprocess.check_output(
-                ["tesseract", str(shot), "stdout", "--psm", "6"],
-                text=True, timeout=10).lower()
+            menu = read_screen(shot, "--psm", "6")
             if "live system (amd64)" in menu and "enter: boot" in menu:
                 call("send-key", keys=[{"type": "qcode", "data": "ret"}])
                 selected = True
@@ -113,7 +121,7 @@ if "--install" in __import__("sys").argv:
         for i in range(32):
             time.sleep(20)
             shot=capture("installed-%02d"%i)
-            text=subprocess.check_output(["tesseract",str(shot),"stdout","-l","ita+eng","--psm","11"],text=True,timeout=10).lower()
+            text = read_screen(shot, "-l", "ita+eng", "--psm", "11")
             if "genesis" in text and ("password" in text or "session" in text):
                 print("Installed login screen confirmed")
                 break
