@@ -1,0 +1,35 @@
+---
+componentName: aria
+
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 900px,600px
+windowPlacement: center
+
+strings:
+    productName: ARIA OS
+    shortProductName: ARIA
+    version: 0.1.0
+    shortVersion: 0.1.0
+    versionedName: ARIA OS 0.1.0 Genesis
+    shortVersionedName: ARIA Genesis
+    bootloaderEntryName: ARIA OS
+    productUrl: https://github.com/mancini-ma-tech/ARIA-OS
+    supportUrl: https://github.com/mancini-ma-tech/ARIA-OS/issues
+    knownIssuesUrl: https://github.com/mancini-ma-tech/ARIA-OS/issues
+    releaseNotesUrl: https://github.com/mancini-ma-tech/ARIA-OS/releases
+
+sidebar: widget
+navigation: widget
+
+images:
+    productLogo: "aria-logo.svg"
+    productIcon: "aria-logo.svg"
+    productWelcome: "aria-logo.svg"
+
+style:
+    SidebarBackground: "#1B102C"
+    SidebarText: "#C4B5FD"
+    SidebarTextCurrent: "#FFFFFF"
+    SidebarBackgroundCurrent: "#7C3AED"
