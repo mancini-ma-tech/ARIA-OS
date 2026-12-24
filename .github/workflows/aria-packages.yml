@@ -1,0 +1,31 @@
+name: ARIA packages
+on:
+  push:
+    branches: [genesis/updates]
+    paths: ['packages/**', '.github/workflows/aria-packages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test package
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends procps hostname
+          chmod 755 packages/aria-core/usr/bin/aria-core
+          bash -n packages/aria-core/usr/bin/aria-core
+          mkdir -p output
+          dpkg-deb --root-owner-group --build packages/aria-core output/aria-core_0.2.1-1_all.deb
+          apt-get install -y ./output/aria-core_0.2.1-1_all.deb
+          aria-core | grep -Fx 'Core: 0.2.1'
+          dpkg-query -W aria-core
+          cd output
+          sha256sum *.deb > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aria-core-package
+          path: output/
