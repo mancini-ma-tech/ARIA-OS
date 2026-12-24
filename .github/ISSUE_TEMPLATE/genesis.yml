@@ -1,0 +1,37 @@
+name: Problema con Genesis
+description: Segnala un problema di avvio, desktop, installazione o compatibilità.
+title: "[Genesis] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Build o commit
+      placeholder: "Es. 51572989819 oppure dde50de"
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Dove si presenta il problema?
+      options:
+        - Avvio Live
+        - Desktop Underground
+        - Calamares
+        - Riavvio dopo l’installazione
+        - Rete, audio o altre periferiche
+        - Compilazione e test
+        - Altro
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Ambiente di prova
+      description: Indica VM o modello del PC, modalità di avvio e RAM. Ometti il numero di serie.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Passaggi, risultato atteso e risultato effettivo
+      description: Aggiungi il messaggio di errore o uno screenshot. Oscura password, token e dati personali.
+    validations:
+      required: true
