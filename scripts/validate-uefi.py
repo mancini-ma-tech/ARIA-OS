@@ -2,6 +2,18 @@
 import re, json, pathlib, shutil, socket, subprocess, time
 from PIL import Image
 
+def visible_desktop(path):
+    # Reject black frames, splash-only screens and missing desktop panel.
+    with Image.open(path) as frame:
+        sample = frame.convert("RGB").resize((320, 180))
+        scene = list(sample.crop((0, 0, 320, 160)).getdata())
+        panel = list(sample.crop((0, 164, 320, 180)).getdata())
+    violet = sum(b > 52 and b > g + 22 and r > g + 5 for r, g, b in scene)
+    controls = sum(min(rgb) > 130 for rgb in panel)
+    print("Violet pixels:", violet, "panel highlights:", controls, flush=True)
+    return violet > 900 and controls >= 8
+
+
 out = pathlib.Path("evidence")
 out.mkdir()
 shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", "vars.fd")
@@ -59,8 +71,14 @@ try:
                 print("GRUB: selected default Live entry", flush=True)
         serial = (out/"serial.log").read_bytes().splitlines()
         if b"ARIA_LIVE_WAYLAND_OK" in serial:
-            time.sleep(10)
-            capture("plasma")
+            for attempt in range(12):
+                time.sleep(10)
+                frame = capture("desktop-%02d" % attempt)
+                if visible_desktop(frame):
+                    shutil.copyfile(frame, out/"plasma.png")
+                    break
+            else:
+                raise RuntimeError("Plasma started but Underground desktop could not be visually confirmed")
             print("UEFI, aria, KWin Wayland, Plasma and aria-info confirmed")
             break
         print("Waiting for Plasma", n, "probe:", next((line for line in reversed(serial) if line.startswith(b"ARIA_")), b"no signal"), flush=True)
@@ -73,4 +91,3 @@ finally:
     except subprocess.TimeoutExpired:
         vm.kill()
         vm.wait()
-

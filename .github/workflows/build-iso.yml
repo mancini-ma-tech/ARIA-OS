@@ -32,7 +32,7 @@ jobs:
                 xorriso squashfs-tools \
                 ca-certificates &&
               chmod +x live/auto/config &&
-              chmod +x live/config/hooks/live/*.hook.chroot &&
+              chmod +x live/config/hooks/live/*.hook.chroot live/config/hooks/live/*.hook.binary &&
               bash scripts/build.sh
             '
 
@@ -54,7 +54,7 @@ jobs:
           compression-level: 0
 
   boot:
-    if: github.ref == 'refs/heads/genesis/validation'
+    if: github.ref == 'refs/heads/genesis/validation' || github.ref == 'refs/heads/genesis/underground'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30

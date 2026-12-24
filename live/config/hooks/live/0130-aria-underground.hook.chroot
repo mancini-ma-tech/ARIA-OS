@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+wall=/usr/share/wallpapers/ARIA-Underground/contents/images/1920x1080.jpg
+test -s "$wall"
+icon=/usr/share/icons/hicolor/scalable/apps/aria-underground.svg
+cp "$icon" /etc/calamares/branding/aria/aria-logo.svg
+cp "$icon" /usr/share/icons/hicolor/scalable/apps/aria-installer.svg
+# Keep upstream authentication, keyboard, accessibility and power controls.
+theme=/usr/share/sddm/themes/breeze
+test -f "$theme/Main.qml"
+printf '[General]\nbackground=%s\ntype=image\nshowlogo=false\n' "$wall" > "$theme/theme.conf.user"
+# KConfig reads palette groups directly. Also register the scheme for System Settings.
+cat /usr/share/color-schemes/ARIAUnderground.colors >> /etc/skel/.config/kdeglobals
+mkdir -p /boot/grub
+cp /usr/share/aria/boot.png /boot/grub/aria.png

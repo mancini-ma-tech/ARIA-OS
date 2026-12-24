@@ -29,7 +29,7 @@ images:
     productWelcome: "aria-logo.svg"
 
 style:
-    SidebarBackground: "#1B102C"
-    SidebarText: "#C4B5FD"
+    SidebarBackground: "#100C1A"
+    SidebarText: "#DED1F8"
     SidebarTextCurrent: "#FFFFFF"
-    SidebarBackgroundCurrent: "#7C3AED"
+    SidebarBackgroundCurrent: "#6532AD"
