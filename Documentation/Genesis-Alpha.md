@@ -1,19 +1,42 @@
-# ARIA OS 0.1.0 Genesis • Live Alpha
+# Provare Genesis 0.1.0 Alpha
 
-Il desktop è KDE Plasma con il tema Underground. ARIA Glass, Core, Intelligence, Terminal, Store e Connect restano progetti futuri. L'immagine nel README proviene dalla prima Live Underground, prima della localizzazione italiana.
+[← ARIA OS](../README.md) · [English](../README.en.md)
 
-## Prova in sicurezza
+## 1. Scegli la build corretta
 
-1. Apri la build relativa al commit desiderato. Scarica ARIA-OS-Genesis-amd64 ed estrai lo ZIP.
-2. Nella cartella estratta esegui `sha256sum -c SHA256SUMS`. Se la verifica fallisce interrompi la prova.
-3. Prova prima una VM UEFI con 2 CPU, 4 GiB di RAM e disco virtuale nuovo da 32 GiB. Collega l'ISO in sola lettura. Non collegare dischi fisici.
-4. Avvia la Live. In Konsole esegui `aria-check`. Verifica tastiera, audio, Bluetooth, rete e memoria. L'assenza di radio in QEMU è prevista.
-5. Per verificare Calamares usa solo la VM isolata. Dopo l'installazione rimuovi il supporto virtuale, riavvia e verifica il nuovo utente, l'assenza dell'account temporaneo aria e di autologin indesiderato. Controlla gli aggiornamenti con `sudo apt update` e `apt list --upgradable` dalla VM collegata a Internet.
+Le immagini e i risultati del README si riferiscono al commit [dde50de](https://github.com/mancini-ma-tech/ARIA-OS/tree/dde50de4b1f8e9f5d4943eb9924b1ebdaa28e695) del ramo `genesis/alpha`. Il contenuto di `main` può essere diverso.
 
-## Limiti
+Accedi a GitHub e apri la [build del 24 dicembre 2026](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819). Nella sezione **Artifacts** scegli **ARIA-OS-Genesis-amd64**. Il pacchetto *Genesis-Live-UEFI-diagnostics* contiene invece le schermate e i log.
 
-La prova automatica non certifica firmware, Secure Boot, Wi-Fi, Bluetooth, suono, touchpad o sospensione del Chromebook. Per la prova USB reale salva prima i dati, usa un supporto dedicato e scegli solo Live. Non avviare l'installazione sul computer principale. Registra modello, modalità di avvio e risultati separatamente.
+Il download della build è temporaneo, con scadenza prevista il 31 dicembre 2026. Se non è più disponibile, controlla le [release](https://github.com/mancini-ma-tech/ARIA-OS/releases) e i risultati della build che scegli.
 
-## Evidence
+## 2. Verifica il file
 
-GitHub Actions conserva screenshot e log seriale in Genesis-Live-UEFI-diagnostics. Un risultato positivo per la Live non certifica l'installazione. La build precedente è disponibile [qui](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51551533045).
+Estrai lo ZIP. Apri un terminale nella cartella che contiene la ISO e `SHA256SUMS`, poi esegui
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+Procedi solo se il risultato per `ARIA-OS-Genesis-amd64.iso` è **OK**. In caso di errore, scarica di nuovo il pacchetto.
+
+## 3. Avvia la Live
+
+La configurazione provata in QEMU usa UEFI x86-64, 2 CPU virtuali, 4 GiB di RAM e un disco virtuale vuoto da 32 GiB. Sono i parametri del test, non requisiti minimi.
+
+Collega la ISO in sola lettura e scegli **Live system (amd64)**. In Konsole puoi eseguire
+
+| Comando | Cosa mostra |
+| --- | --- |
+| `aria-info` | Versione di Genesis, kernel, sessione e memoria |
+| `aria-check` | Lingua, tastiera, rete, audio, Bluetooth e stato dei pacchetti |
+
+## 4. Distingui le due prove
+
+**Su USB fisica** · Salva prima i dati. Scrivi la ISO su una chiavetta dedicata usando lo scrittore di immagini. Controlla modello e capacità prima di confermare perché la scrittura cancella la chiavetta. Avvia solo la Live. Evita l’installazione sul PC principale.
+
+**In una VM isolata** · Per ripetere la prova di Calamares collega solo un disco virtuale sacrificabile. Dopo il completamento rimuovi il supporto virtuale e riavvia. Verifica il nuovo account e l’assenza dell’utente Live `aria`. Il [test automatico](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819/job/159401618337) ha verificato la schermata di login e gli account sul disco. L’accesso interattivo al desktop installato resta da provare.
+
+## 5. Documenta il risultato
+
+Annota modello, firmware, modalità di avvio e funzionamento di Wi-Fi, Bluetooth, audio, touchpad e sospensione. [Segnala eventuali problemi](https://github.com/mancini-ma-tech/ARIA-OS/issues/new/choose) rimuovendo dati personali, credenziali e identificativi dai log.
