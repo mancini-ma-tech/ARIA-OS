@@ -1,0 +1,8 @@
+#!/bin/bash
+set -e
+printf '\033[1;35mARIA OS — PROJECT GENESIS\033[0m\n'
+echo 'Core: 0.2.1'
+echo "Kernel: $(uname -r)"
+echo "Architecture: $(uname -m)"
+echo "Hostname: $(hostname)"
+echo "Uptime: $(uptime -p)"
