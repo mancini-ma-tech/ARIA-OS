@@ -45,16 +45,25 @@ try:
         return path
 
     call("qmp_capabilities")
+    selected = False
     for n in range(1, 41):
         time.sleep(20)
-        capture("boot-%02d" % n)
+        shot = capture("boot-%02d" % n)
+        if not selected and n <= 6:
+            menu = subprocess.check_output(
+                ["tesseract", str(shot), "stdout", "--psm", "6"],
+                text=True, timeout=10).lower()
+            if "live system (amd64)" in menu and "enter: boot" in menu:
+                call("send-key", keys=[{"type": "qcode", "data": "ret"}])
+                selected = True
+                print("GRUB: selected default Live entry", flush=True)
         serial = (out/"serial.log").read_bytes().splitlines()
         if b"ARIA_LIVE_WAYLAND_OK" in serial:
             time.sleep(10)
             capture("plasma")
             print("UEFI, aria, KWin Wayland, Plasma and aria-info confirmed")
             break
-        print("Waiting for Plasma", n, "aria present:", b"ARIA_USER_PRESENT" in serial, flush=True)
+        print("Waiting for Plasma", n, "probe:", next((line for line in reversed(serial) if line.startswith(b"ARIA_")), b"no signal"), flush=True)
     else:
         raise RuntimeError("Inspect serial.log, qemu.log and boot screenshots")
 finally:
