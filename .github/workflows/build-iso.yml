@@ -6,7 +6,6 @@ on:
     branches:
       - main
       - 'genesis/**'
-      - '!genesis/validation'
 
 permissions:
   contents: read
@@ -53,3 +52,33 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
+
+  boot:
+    if: github.ref == 'refs/heads/genesis/validation'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARIA-OS-Genesis-amd64
+          path: dist
+      - name: Verify current ISO
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+      - name: Install VM tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf tesseract-ocr python3-pil
+      - name: Boot read-only USB
+        timeout-minutes: 19
+        run: python3 scripts/validate-uefi.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Genesis-Live-UEFI-diagnostics
+          path: evidence/
+          retention-days: 7
