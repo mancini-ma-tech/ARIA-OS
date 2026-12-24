@@ -96,9 +96,16 @@ jobs:
           python3 scripts/test_installer_vm.py
           python3 scripts/validate-uefi.py --install
           if [ "${{ needs.build.result }}" = success ]; then
-            grep -Fx ARIA_CENTER_SELFTEST_OK evidence/serial.log
-            grep -Fx ARIA_ZRAM_OK evidence/serial.log
-            grep -Fx ARIA_BROWSER_OK evidence/serial.log
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = set(Path("evidence/serial.log").read_bytes().splitlines())
+          required = {b"ARIA_CENTER_SELFTEST_OK", b"ARIA_ZRAM_OK", b"ARIA_BROWSER_OK", b"ARIA_LIVE_WAYLAND_OK"}
+          missing = required - lines
+          for marker in sorted(required):
+              print(marker.decode(), "OK" if marker in lines else "MISSING")
+          if missing:
+              raise SystemExit("Missing required Beta diagnostics")
+          PY
           fi
       - name: Check installed accounts on the powered-off VM
         run: |
