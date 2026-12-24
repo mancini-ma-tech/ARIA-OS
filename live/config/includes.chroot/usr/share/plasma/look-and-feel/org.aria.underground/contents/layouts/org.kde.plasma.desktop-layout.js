@@ -10,17 +10,17 @@ for (var i = 0; i < screens.length; ++i) {
 if (panels().length === 0) {
     var bar = new Panel();
     bar.location = "bottom";
-    bar.height = 52;
+    bar.height = 48;
     bar.floating = true;
     var menu = bar.addWidget("org.kde.plasma.kickoff");
     menu.currentConfigGroup = ["General"];
     menu.writeConfig("icon", "aria-underground");
-    menu.writeConfig("favorites", ["org.kde.dolphin.desktop", "org.kde.konsole.desktop", "org.kde.kate.desktop", "systemsettings.desktop", "org.kde.plasma-systemmonitor.desktop"]);
+    menu.writeConfig("favorites", ["aria-welcome.desktop", "chromium.desktop", "aria-hardware.desktop", "org.kde.dolphin.desktop", "org.kde.konsole.desktop", "org.kde.kate.desktop", "systemsettings.desktop", "org.kde.plasma-systemmonitor.desktop"]);
     menu.globalShortcut = "Alt+F1";
     bar.addWidget("org.kde.plasma.panelspacer");
     var tasks = bar.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("launchers", ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop", "applications:org.kde.kate.desktop", "applications:systemsettings.desktop"]);
+    tasks.writeConfig("launchers", ["applications:chromium.desktop", "applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop", "applications:org.kde.kate.desktop", "applications:systemsettings.desktop"]);
     bar.addWidget("org.kde.plasma.panelspacer");
     bar.addWidget("org.kde.plasma.systemtray");
     var clock = bar.addWidget("org.kde.plasma.digitalclock");
