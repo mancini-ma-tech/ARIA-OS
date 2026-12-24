@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - 'genesis/**'
+      - '!genesis/validation'
 
 permissions:
   contents: read
