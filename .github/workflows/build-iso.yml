@@ -9,9 +9,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
+    if: ${{ !(github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -55,13 +57,23 @@ jobs:
 
   boot:
     needs: build
+    if: always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')))
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Retest the verified Alpha ISO on harness-only pushes
+        if: needs.build.result == 'skipped'
+        uses: actions/download-artifact@v4
+        with:
+          name: ARIA-OS-Genesis-amd64
+          path: dist
+          run-id: 51565269608
+          github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
+        if: needs.build.result == 'success'
         with:
           name: ARIA-OS-Genesis-amd64
           path: dist
@@ -78,6 +90,7 @@ jobs:
           if [ -c /dev/kvm ] && command -v setfacl >/dev/null; then
             sudo setfacl -m "u:$(id -un):rw" /dev/kvm || true
           fi
+          python3 scripts/test_installer_vm.py
           python3 scripts/validate-uefi.py --install
       - name: Check installed accounts on the powered-off VM
         run: |

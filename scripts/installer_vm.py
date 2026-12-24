@@ -10,6 +10,17 @@ import time
 import unicodedata
 from PIL import Image, ImageOps
 
+def disposable_disk(words):
+    text = " ".join(w[0] for w in words)
+    devices = set(re.findall(r"/dev/[a-z0-9]+", text))
+    if devices != {"/dev/vda"} or not re.search(r"\b32(?:[,.]0+)?\s+gib\b", text):
+        raise RuntimeError("Disposable 32 GiB vda not confirmed")
+    for first, second in zip(words, words[1:]):
+        if (first[0], second[0]) in {("cancellare","disco"), ("cancella","disco"), ("erase","disk")} and abs(first[2]-second[2]) < .02:
+            return first
+    raise RuntimeError("Cannot identify the erase disk option")
+
+
 def exercise(call, capture):
     def key(data):
         call("send-key", keys=[{"type":"qcode","data":x} for x in data.split("+")], **{"hold-time":60})
@@ -80,14 +91,10 @@ def exercise(call, capture):
     for tag in ("welcome","locale","keyboard"):
         words=wait_page(tag,"avanti next",32 if tag=="welcome" else 6)
         advance(words)
-    words=wait_page("partition","cancella erase")
-    devices = set(re.findall(r"/dev/[a-z]+", " ".join(w[0] for w in words)))
-    if devices != {"/dev/vda"} or not find(words,"32,00 32.00 32 32,0 32.0"):
-        raise RuntimeError("Disposable 32 GiB vda not confirmed")
-    click(find(words,"cancella erase"))
-    time.sleep(5)
-    advance(page("erase-selected"))
-    words=wait_page("account","password")
+    words=wait_page("partition","cancellare cancella erase")
+    click(disposable_disk(words))
+    advance(wait_page("erase-selected","avanti next"))
+    words=wait_page("account","password accesso utente")
     # Calamares focuses the full-name field and generates the account name.
     type_text("genesis")
     for _ in range(3):
@@ -96,12 +103,11 @@ def exercise(call, capture):
     type_text(password)
     key("tab")
     type_text(password)
-    time.sleep(3)
-    advance(page("user-ready"))
+    advance(wait_page("user-ready","avanti next"))
     words=wait_page("summary","riepilogo summary sommario")
     if set(re.findall(r"/dev/[a-z]+", " ".join(w[0] for w in words))) != {"/dev/vda"}:
         raise RuntimeError("Target not confirmed in summary")
-    click(find([r for r in words if r[2]>.55],"installa install"))
+    click(find([r for r in words if r[1]>.5 and r[2]>.55],"installa install"))
     time.sleep(4)
     words=page("confirm")
     confirm=find([r for r in words if .25 < r[1] < .8 and .35 < r[2] < .75],"ora now")
@@ -113,7 +119,7 @@ def exercise(call, capture):
         words=page("install-%02d"%i)
         if find(words,"fallita failed errore error"):
             raise RuntimeError("Installer reported an error")
-        if find(words,"fatto fine done") and find(words,"riavvia restart riavviare"):
+        if find([r for r in words if r[1]>.5 and r[2]>.55],"fatto fine done termina finito") and find(words,"riavvia restart riavviare reboot"):
             print("Calamares reached the final screen",flush=True)
             return
     raise RuntimeError("Calamares completion not confirmed")
