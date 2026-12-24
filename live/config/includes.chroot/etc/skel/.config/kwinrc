@@ -7,3 +7,7 @@ BorderSizeAuto=false
 [Plugins]
 blurEnabled=true
 overviewEnabled=true
+slideEnabled=true
+[Effect-blur]
+BlurStrength=3
+NoiseStrength=0

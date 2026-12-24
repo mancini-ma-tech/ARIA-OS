@@ -1,7 +1,7 @@
 # 💜 ARIA OS — Hybrid Intelligent Operating System
 ### 🚀 Project Genesis | Creato da Massimiliano Mancini
 
-![Status](https://img.shields.io/badge/status-planning-8957e5?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-Live%20Alpha-8957e5?style=for-the-badge)
 ![Target](https://img.shields.io/badge/target-v0.1.0%20Genesis-8957e5?style=for-the-badge)
 ![Linux](https://img.shields.io/badge/platform-Linux-222222?style=for-the-badge&logo=linux)
 ![Architecture](https://img.shields.io/badge/arch-x86--64-555555?style=for-the-badge)
@@ -18,7 +18,11 @@
 
 ARIA OS nasce con l'obiettivo di creare un sistema operativo desktop ibrido, moderno e intelligente, combinando la solidità di Linux con un ambiente grafico originale e un assistente IA integrato. Il progetto vuole offrire un'esperienza fluida, personalizzabile e rispettosa della privacy. 🚀
 
-> 🚧 **Stato del progetto:** fase di progettazione. Genesis (0.1.0) è la prima versione obiettivo, non una release disponibile. Le funzionalità descritte sono pianificate; non è ancora disponibile una ISO avviabile.
+> **Genesis 0.1.0 · Live Alpha** — Il desktop Underground ha superato il [test UEFI in QEMU](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51551533045). L'installazione su hardware reale è ancora sperimentale.
+
+![Desktop reale della Live Underground in QEMU, prima della localizzazione italiana](Documentation/underground.png)
+
+[Guida alla verifica e limiti della versione](Documentation/Genesis-Alpha.md)
 
 ---
 
@@ -81,7 +85,7 @@ L'architettura è una proposta iniziale. Il primo obiettivo riguarda PC x86-64, 
 ## 🗺️ Roadmap — Genesis
 
 - [ ] 📋 M0 — Approvare licenza, architettura e ambiente di sviluppo.
-- [ ] 💿 M1 — Compilare la prima ISO e avviarla in macchina virtuale.
+- [x] 💿 M1 — Compilare la prima ISO e avviarla in macchina virtuale.
 - [ ] 🔌 M2 — Verificare avvio USB diretto e Ventoy su hardware documentato.
 - [ ] 🎨 M3 — Realizzare il prototipo di ARIA Glass.
 - [ ] 🧠 M4 — Prototipare Core e Intelligence, con consenso per i comandi.
@@ -106,7 +110,7 @@ Le date saranno definite in base ai risultati dei test. Genesis sarà un'antepri
 ## ⚙️ Come iniziare
 
 1. Consulta la documentazione tecnica e la roadmap.
-2. Clona il repository, una volta pubblicato:
+2. Clona il repository:
 
    ```bash
    git clone https://github.com/mancini-ma-tech/ARIA-OS.git
@@ -142,7 +146,7 @@ La licenza del progetto è ancora da approvare. Apache 2.0 è una proposta, non 
 
 ARIA OS is a hybrid desktop operating system project combining the solid foundations of Linux with an original graphical environment and an integrated AI assistant. Its goal is a responsive, customizable and privacy-conscious desktop experience. 🚀
 
-> 🚧 **Project status:** planning. Genesis (0.1.0) is the initial target version, not an available release. The features below are planned; no bootable ISO is available yet.
+> **Genesis 0.1.0 · Live Alpha** — Underground has booted in QEMU with UEFI. Real hardware installation remains experimental. The screenshot above predates Italian localization.
 
 ---
 
@@ -194,7 +198,7 @@ See the [architecture diagram above](#-architettura) and the [English architectu
 ## 🗺️ Roadmap — Genesis
 
 - [ ] 📋 M0 — Approve licensing, architecture and build environment.
-- [ ] 💿 M1 — Build the first ISO and boot it in a virtual machine.
+- [x] 💿 M1 — Build the first ISO and boot it in a virtual machine.
 - [ ] 🔌 M2 — Verify direct USB and Ventoy boot on documented hardware.
 - [ ] 🎨 M3 — Prototype ARIA Glass.
 - [ ] 🧠 M4 — Prototype Core and Intelligence with explicit command consent.
@@ -219,7 +223,7 @@ Dates depend on validation. Genesis is intended as a developer preview.
 ## ⚙️ Getting started
 
 1. Read the technical documentation and roadmap.
-2. Clone the repository once published:
+2. Clone the repository:
 
    ```bash
    git clone https://github.com/mancini-ma-tech/ARIA-OS.git

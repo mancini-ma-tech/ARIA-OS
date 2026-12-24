@@ -13,3 +13,28 @@ printf '[General]\nbackground=%s\ntype=image\nshowlogo=false\n' "$wall" > "$them
 cat /usr/share/color-schemes/ARIAUnderground.colors >> /etc/skel/.config/kdeglobals
 mkdir -p /boot/grub
 cp /usr/share/aria/boot.png /boot/grub/aria.png
+chmod +x /usr/local/bin/aria-info /usr/share/calamares/helpers/calamares-sources-final
+# Use Debian's live-only startup entry. Its package is removed on installation.
+test -x /usr/bin/add-calamares-desktop-icon
+cat >/usr/bin/add-calamares-desktop-icon <<'DESKTOP'
+#!/bin/sh
+set -eu
+grep -qw 'boot=live' /proc/cmdline || exit 0
+dir=$(xdg-user-dir DESKTOP)
+[ -n "$dir" ] && [ "$dir" != "$HOME" ] || exit 0
+install -d "$dir"
+install -m 755 /usr/share/applications/aria-installer.desktop "$dir/Installa ARIA OS.desktop"
+DESKTOP
+chmod 755 /usr/bin/add-calamares-desktop-icon
+sed -i '/^\[Desktop Entry\]$/a NoDisplay=true' /usr/share/applications/calamares-install-debian.desktop
+sed -i 's/^# *it_IT.UTF-8 UTF-8/it_IT.UTF-8 UTF-8/' /etc/locale.gen
+locale-gen it_IT.UTF-8
+update-locale LANG=it_IT.UTF-8
+ln -sf /usr/share/zoneinfo/Europe/Rome /etc/localtime
+echo Europe/Rome >/etc/timezone
+# Log missing pinned launchers.
+for name in org.kde.dolphin org.kde.konsole org.kde.kate systemsettings; do
+    test -s "/usr/share/applications/$name.desktop" || echo "Missing desktop entry $name"
+done
+chmod 755 /usr/local/bin/aria-check
+ln -sf /usr/bin/calamares-install-debian /usr/local/bin/ariainstall

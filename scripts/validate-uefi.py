@@ -22,7 +22,7 @@ args = """qemu-system-x86_64 -machine q35,accel=kvm:tcg -smbios type=1,product=A
 -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
 -drive if=pflash,format=raw,file=vars.fd
 -drive file=blank.qcow2,format=qcow2,if=virtio
--device qemu-xhci -drive if=none,id=stick,format=raw,readonly=on,file=dist/ARIA-OS-Genesis-amd64.iso
+-device qemu-xhci -device usb-tablet -drive if=none,id=stick,format=raw,readonly=on,file=dist/ARIA-OS-Genesis-amd64.iso
 -device usb-storage,drive=stick,bootindex=1,removable=on
 -display none -vga virtio -nic none -no-reboot
 -serial file:evidence/serial.log -qmp unix:qmp.sock,server=on,wait=off""".split()
@@ -80,6 +80,9 @@ try:
             else:
                 raise RuntimeError("Plasma started but Underground desktop could not be visually confirmed")
             print("UEFI, aria, KWin Wayland, Plasma and aria-info confirmed")
+            if "--install" in __import__("sys").argv:
+                from installer_vm import exercise
+                exercise(call, capture)
             break
         print("Waiting for Plasma", n, "probe:", next((line for line in reversed(serial) if line.startswith(b"ARIA_")), b"no signal"), flush=True)
     else:
@@ -91,3 +94,31 @@ finally:
     except subprocess.TimeoutExpired:
         vm.kill()
         vm.wait()
+
+if "--install" in __import__("sys").argv:
+    # Reuse the same OVMF variables. No installation media on second boot.
+    disk = args[:args.index("qemu-xhci")-1] + [
+        "-display","none","-vga","virtio","-nic","none","-no-reboot",
+        "-serial","file:evidence/installed.log","-qmp","unix:installed.sock,server=on,wait=off"]
+    assert not any("iso" in arg for arg in disk)
+    vm = subprocess.Popen(disk, stderr=open(out/"installed-qemu.log","w"))
+    try:
+        time.sleep(5)
+        sock=socket.socket(socket.AF_UNIX)
+        sock.settimeout(15)
+        sock.connect("installed.sock")
+        stream=sock.makefile("rb")
+        assert "QMP" in json.loads(stream.readline())
+        call("qmp_capabilities")
+        for i in range(32):
+            time.sleep(20)
+            shot=capture("installed-%02d"%i)
+            text=subprocess.check_output(["tesseract",str(shot),"stdout","-l","ita+eng","--psm","11"],text=True,timeout=10).lower()
+            if "genesis" in text and ("password" in text or "session" in text):
+                print("Installed login screen confirmed")
+                break
+        else:
+            raise RuntimeError("Installed login not confirmed")
+    finally:
+        vm.terminate()
+        vm.wait(timeout=15)

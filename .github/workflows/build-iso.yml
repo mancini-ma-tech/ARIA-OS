@@ -54,10 +54,9 @@ jobs:
           compression-level: 0
 
   boot:
-    if: github.ref == 'refs/heads/genesis/validation' || github.ref == 'refs/heads/genesis/underground'
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,10 +71,14 @@ jobs:
       - name: Install VM tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf tesseract-ocr python3-pil
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf tesseract-ocr tesseract-ocr-ita python3-pil
       - name: Boot read-only USB
-        timeout-minutes: 19
-        run: python3 scripts/validate-uefi.py
+        timeout-minutes: 85
+        run: python3 scripts/validate-uefi.py --install
+      - name: Check installed accounts on the powered-off VM
+        run: |
+          sudo apt-get install -y --no-install-recommends libguestfs-tools linux-image-generic
+          bash scripts/check-installed.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -15,11 +15,12 @@ if (panels().length === 0) {
     var menu = bar.addWidget("org.kde.plasma.kickoff");
     menu.currentConfigGroup = ["General"];
     menu.writeConfig("icon", "aria-underground");
+    menu.writeConfig("favorites", ["org.kde.dolphin.desktop", "org.kde.konsole.desktop", "org.kde.kate.desktop", "systemsettings.desktop", "org.kde.plasma-systemmonitor.desktop"]);
     menu.globalShortcut = "Alt+F1";
     bar.addWidget("org.kde.plasma.panelspacer");
     var tasks = bar.addWidget("org.kde.plasma.icontasks");
     tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.kde.kate.desktop,applications:systemsettings.desktop");
+    tasks.writeConfig("launchers", ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop", "applications:org.kde.kate.desktop", "applications:systemsettings.desktop"]);
     bar.addWidget("org.kde.plasma.panelspacer");
     bar.addWidget("org.kde.plasma.systemtray");
     var clock = bar.addWidget("org.kde.plasma.digitalclock");

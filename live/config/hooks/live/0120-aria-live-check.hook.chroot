@@ -28,6 +28,17 @@ for i in $(seq 1 120); do
         echo ARIA_USER_PRESENT
         if [ -d /sys/firmware/efi ] && pgrep -u aria -x plasmashell &&
            pgrep -u aria -x kwin_wayland && runuser -u aria -- /usr/local/bin/aria-info; then
+            echo "locale: $(locale -a | grep -i it_IT || true)"
+            echo "zone: $(readlink -f /etc/localtime)"
+            grep -E '^Mem(Available|Total):' /proc/meminfo
+            for service in NetworkManager bluetooth; do
+                echo "$service: $(systemctl is-active "$service" || true)"
+            done
+            for proc in pipewire wireplumber; do
+                pgrep -u aria -x "$proc" >/dev/null && echo "$proc: running" || echo "$proc: unavailable"
+            done
+            test -x /usr/bin/calamares
+            test -x /usr/bin/calamares-install-debian
             echo ARIA_LIVE_WAYLAND_OK
             exit 0
         fi

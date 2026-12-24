@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=ARIA OS Live Installer
+Exec=/usr/bin/add-calamares-desktop-icon
+TryExec=/usr/bin/add-calamares-desktop-icon
+NoDisplay=true

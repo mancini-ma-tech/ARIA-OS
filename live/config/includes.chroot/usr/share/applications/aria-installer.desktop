@@ -11,3 +11,4 @@ Icon=aria-installer
 Terminal=false
 StartupNotify=true
 Categories=System;
+TryExec=/usr/bin/calamares-install-debian

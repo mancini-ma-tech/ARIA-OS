@@ -1,0 +1,103 @@
+"""Operate only the private QMP socket of validate-uefi's throwaway VM."""
+import csv
+import io
+import secrets
+import string
+import subprocess
+import time
+import unicodedata
+from PIL import Image, ImageOps
+
+def exercise(call, capture):
+    def key(data):
+        call("send-key", keys=[{"type":"qcode","data":x} for x in data.split("+")], **{"hold-time":60})
+        time.sleep(.20)
+
+    def type_text(text):
+        for char in text:
+            key(char)
+
+    def page(tag):
+        path = capture(tag)
+        with Image.open(path) as im:
+            w,h=im.size
+            gray=ImageOps.grayscale(im)
+            if gray.getpixel((w//2,h//2)) < 100:
+                gray=ImageOps.invert(gray)
+            gray.resize((w*2,h*2)).save("ocr.png")
+        result=subprocess.check_output(["tesseract","ocr.png","stdout","-l","ita+eng","--psm","11","tsv"],timeout=25,text=True)
+        words=[]
+        for row in csv.DictReader(io.StringIO(result), delimiter="\t",quoting=csv.QUOTE_NONE):
+            text=unicodedata.normalize("NFKD",row["text"] or "").encode("ascii","ignore").decode().strip(" |:._<>»«").lower()
+            if text:
+                words.append((text,(int(row["left"])+int(row["width"])/2)/(2*w),(int(row["top"])+int(row["height"])/2)/(2*h)))
+        path.with_suffix(".txt").write_text(" ".join(i[0] for i in words))
+        return words
+
+    def find(words,labels):
+        return next((row for row in words if row[0] in labels.split()),None)
+
+    def click(row):
+        if not row:
+            raise RuntimeError("Missing UI control")
+        _,x,y=row
+        call("input-send-event",events=[{"type":"abs","data":{"axis":a,"value":int(v*32767)}} for a,v in zip("xy",(x,y))])
+        time.sleep(.3)
+        for down in (True,False):
+            call("input-send-event",events=[{"type":"btn","data":{"button":"left","down":down}}])
+            time.sleep(.2)
+
+    def wait_page(tag,labels,tries=8):
+        for i in range(tries):
+            time.sleep(8)
+            words=page("%s-%02d"%(tag,i))
+            if find(words,labels):
+                return words
+        raise RuntimeError("Cannot confirm installer page "+tag)
+
+    def advance(words):
+        click(find([r for r in words if r[1]>.5 and r[2]>.55],"avanti next"))
+
+    # KRunner opens the Debian installer wrapper via a temporary Live alias.
+    key("alt+f2")
+    time.sleep(5)
+    type_text("ariainstall")
+    time.sleep(5)
+    key("ret")
+    for tag in ("welcome","locale","keyboard"):
+        words=wait_page(tag,"avanti next",15 if tag=="welcome" else 6)
+        advance(words)
+    words=wait_page("partition","cancella erase")
+    if not find(words,"/dev/vda (/dev/vda) /dev/vda)") or not find(words,"32,00 32.00 32 32,0 32.0"):
+        raise RuntimeError("Disposable 32 GiB vda not confirmed")
+    click(find(words,"cancella erase"))
+    time.sleep(5)
+    advance(page("erase-selected"))
+    words=wait_page("account","password")
+    # Calamares focuses the full-name field and generates the account name.
+    type_text("genesis")
+    for _ in range(3):
+        key("tab")
+    password="".join(secrets.choice(string.ascii_lowercase) for _ in range(16))
+    type_text(password)
+    key("tab")
+    type_text(password)
+    time.sleep(3)
+    advance(page("user-ready"))
+    words=wait_page("summary","installa install")
+    if not any("/dev/vda" in r[0] for r in words):
+        raise RuntimeError("Target not confirmed in summary")
+    click(find([r for r in words if r[2]>.55],"installa install"))
+    time.sleep(4)
+    words=page("confirm")
+    if find(words,"ora now"):
+        click(find(words,"ora now"))
+    for i in range(90):
+        time.sleep(25)
+        words=page("install-%02d"%i)
+        if find(words,"fallita failed errore error"):
+            raise RuntimeError("Installer reported an error")
+        if find(words,"fatto fine done") and find(words,"riavvia restart riavviare"):
+            print("Calamares reached the final screen",flush=True)
+            return
+    raise RuntimeError("Calamares completion not confirmed")
