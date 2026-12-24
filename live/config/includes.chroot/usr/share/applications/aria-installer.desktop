@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Install ARIA OS
+Name[it]=Installa ARIA OS
+GenericName=System Installer
+GenericName[it]=Installazione del sistema
+Comment=Install ARIA OS Project Genesis
+Comment[it]=Installa ARIA OS Project Genesis
+Exec=/usr/local/bin/ariainstall
+Icon=aria-installer
+Terminal=false
+StartupNotify=true
+Categories=System;
+TryExec=/usr/bin/calamares-install-debian

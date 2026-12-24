@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+command -v unsquashfs
+test -x /usr/bin/unsquashfs
+echo 'Calamares SquashFS extractor present in the Live system'

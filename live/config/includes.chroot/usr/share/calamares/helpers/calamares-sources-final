@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+# Never fall through to the Live filesystem when the target is missing.
+target=$(awk '$3=="proc" && $2 ~ /^\/[^ ]*calamares[^ ]*\/proc$/ {sub(/\/proc$/, "", $2); print $2}' /proc/mounts)
+case "$target" in
+    /*calamares*) ;;
+    *) echo "Calamares target unavailable" >&2; exit 1 ;;
+esac
+mountpoint -q "$target"
+test -d "$target/etc/apt"
+cat > "$target/etc/apt/sources.list" <<'APT'
+# ARIA OS - Project Genesis
+# Debian 13 Trixie
+
+deb https://deb.debian.org/debian trixie main contrib non-free non-free-firmware
+deb https://deb.debian.org/debian trixie-updates main contrib non-free non-free-firmware
+deb https://security.debian.org/debian-security trixie-security main contrib non-free non-free-firmware
+APT
+# Remove only the Live launcher and diagnostic service from the installed target.
+rm -f "$target/usr/local/bin/ariainstall" "$target/usr/share/applications/aria-installer.desktop" \
+      "$target/etc/systemd/system/multi-user.target.wants/aria-probe.service" \
+      "$target/etc/systemd/system/aria-probe.service" "$target/usr/local/lib/aria-probe"

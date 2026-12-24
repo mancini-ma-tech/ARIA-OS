@@ -4,6 +4,7 @@ linux-image-amd64
 live-boot
 live-config
 live-config-systemd
+user-setup
 systemd-sysv
 systemd-timesyncd
 udev
@@ -40,7 +41,6 @@ packagekit
 
 # === NETWORKING ===
 network-manager
-network-manager-gnome
 iproute2
 iputils-ping
 curl
@@ -116,12 +116,11 @@ kate
 ark
 gwenview
 okular
-spectacle
+kde-spectacle
 kcalc
 plasma-systemmonitor
 
 # === WEB BROWSER ===
-google-chrome-stable
 
 # === MULTIMEDIA ===
 ffmpeg
@@ -144,3 +143,4 @@ git
 python3
 python3-pip
 python3-venv
+

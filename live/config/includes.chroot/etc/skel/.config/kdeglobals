@@ -1,0 +1,10 @@
+[KDE]
+contrast=5
+LookAndFeelPackage=org.aria.underground
+widgetStyle=Breeze
+SingleClick=false
+AnimationDurationFactor=0.65
+
+[Icons]
+Theme=breeze-dark
+

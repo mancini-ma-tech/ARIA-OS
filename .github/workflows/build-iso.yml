@@ -4,13 +4,16 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - genesis/bootstrap
+      - main
+      - 'genesis/**'
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
+    if: ${{ !(github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -30,13 +33,72 @@ jobs:
                 sudo live-build debootstrap \
                 xorriso squashfs-tools \
                 ca-certificates &&
+              chmod +x live/auto/config &&
+              chmod +x live/config/hooks/live/*.hook.chroot live/config/hooks/live/*.hook.binary &&
               bash scripts/build.sh
             '
+
+      - name: Generate SHA256 checksum
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" dist
+          cd dist
+          sha256sum *.iso > SHA256SUMS
 
       - name: Upload ISO
         uses: actions/upload-artifact@v4
         with:
           name: ARIA-OS-Genesis-amd64
-          path: dist/*.iso
+          path: |
+            dist/*.iso
+            dist/SHA256SUMS
           if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  boot:
+    needs: build
+    if: always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retest the verified Alpha ISO on harness-only pushes
+        if: needs.build.result == 'skipped'
+        uses: actions/download-artifact@v4
+        with:
+          name: ARIA-OS-Genesis-amd64
+          path: dist
+          run-id: 51565269608
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: needs.build.result == 'success'
+        with:
+          name: ARIA-OS-Genesis-amd64
+          path: dist
+      - name: Verify current ISO
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+      - name: Install VM tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf tesseract-ocr tesseract-ocr-ita python3-pil
+      - name: Boot read-only USB
+        timeout-minutes: 85
+        run: |
+          if [ -c /dev/kvm ] && command -v setfacl >/dev/null; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm || true
+          fi
+          python3 scripts/test_installer_vm.py
+          python3 scripts/validate-uefi.py --install
+      - name: Check installed accounts on the powered-off VM
+        run: |
+          sudo apt-get install -y --no-install-recommends libguestfs-tools linux-image-generic
+          bash scripts/check-installed.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Genesis-Live-UEFI-diagnostics
+          path: evidence/
           retention-days: 7

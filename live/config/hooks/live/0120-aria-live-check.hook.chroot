@@ -1,0 +1,65 @@
+#!/bin/sh
+set -eu
+dpkg-query -W user-setup live-config live-config-systemd sddm
+test -x /usr/lib/live/config/0085-sddm
+test -f /usr/share/wayland-sessions/plasma.desktop
+chmod +x /usr/local/bin/aria-info
+# Read-only probe, only for this test VM on a Live boot.
+mkdir -p /etc/systemd/system/multi-user.target.wants
+cat > /etc/systemd/system/aria-probe.service <<'UNIT'
+[Unit]
+Description=Genesis Live diagnostics
+ConditionKernelCommandLine=boot=live
+ConditionPathExists=/dev/ttyS0
+After=live-config.service
+[Service]
+Type=simple
+ExecStart=/bin/bash /usr/local/lib/aria-probe
+UNIT
+ln -s ../aria-probe.service /etc/systemd/system/multi-user.target.wants/aria-probe.service
+mkdir -p /usr/local/lib
+cat > /usr/local/lib/aria-probe <<'PROBE'
+set -eu
+[ "$(cat /sys/class/dmi/id/product_name)" = ARIA-UEFI-TEST ] || exit 0
+exec >/dev/ttyS0 2>&1
+echo ARIA_PROBE_STARTED
+for i in $(seq 1 120); do
+    if id aria >/dev/null 2>&1; then
+        echo ARIA_USER_PRESENT
+        if [ -d /sys/firmware/efi ] && pgrep -u aria -x plasmashell &&
+           pgrep -u aria -x kwin_wayland && runuser -u aria -- /usr/local/bin/aria-info; then
+            echo "locale: $(locale -a | grep -i it_IT || true)"
+            echo "zone: $(readlink -f /etc/localtime)"
+            grep -E '^Mem(Available|Total):' /proc/meminfo
+            for service in NetworkManager bluetooth; do
+                echo "$service: $(systemctl is-active "$service" || true)"
+            done
+            for proc in pipewire wireplumber; do
+                pgrep -u aria -x "$proc" >/dev/null && echo "$proc: running" || echo "$proc: unavailable"
+            done
+            test -x /usr/bin/calamares
+            test -x /usr/bin/calamares-install-debian
+            echo ARIA_LIVE_WAYLAND_OK
+            # No unrestricted log forwarding: emit only launch diagnostics
+            # from the disposable QEMU session, before account input.
+            uid_aria=$(id -u aria)
+            for j in $(seq 1 80); do
+                if pgrep -x calamares >/dev/null; then
+                    echo ARIA_CALAMARES_RUNNING
+                fi
+                runuser -u aria -- grep -Ei '^(ARIA_|.*(failed to load|cannot load|invalid branding|not found|fatal|error|exception|denied|could not|cannot open|missing module|aborted|segmentation fault))' "/run/user/$uid_aria/aria-welcome.log" 2>/dev/null | tail -10 | cut -c1-240 || :
+                sleep 5
+            done
+            exit 0
+        fi
+    else
+        echo ARIA_USER_MISSING
+    fi
+    if (( i % 6 == 1 )); then
+        systemctl is-active live-config sddm || true
+        grep -hE '^(User|Session|Relogin)=' /etc/sddm.conf /etc/sddm.conf.d/*.conf 2>/dev/null || true
+    fi
+    sleep 5
+done
+exit 1
+PROBE
