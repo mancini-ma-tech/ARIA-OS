@@ -70,6 +70,8 @@ def exercise(call, capture):
             time.sleep(8)
             words=page("%s-%02d"%(tag,i))
             serial = Path("evidence/serial.log").read_text(errors="replace")
+            if tag == "user-ready" and find(words,"dictionary dizionario"):
+                raise RuntimeError("Calamares rejected the test account at dictionary validation")
             if "ERROR: FATAL" in serial or "key not found:" in serial:
                 raise RuntimeError("Calamares configuration failed; inspect serial.log")
             if tag == "welcome" and "ARIA_INSTALLER_EXIT=" in serial:
@@ -110,7 +112,7 @@ def exercise(call, capture):
     click(find([r for r in words if r[1]>.5 and r[2]>.55],"installa install"))
     time.sleep(4)
     words=page("confirm")
-    confirm=find([r for r in words if .25 < r[1] < .8 and .35 < r[2] < .75],"ora now")
+    confirm=find([r for r in words if .25 < r[1] < .8 and .35 < r[2] < .75],"ora adesso now")
     if not confirm:
         raise RuntimeError("No confirmation dialog on disposable disk")
     click(confirm)
@@ -119,7 +121,7 @@ def exercise(call, capture):
         words=page("install-%02d"%i)
         if find(words,"fallita failed errore error"):
             raise RuntimeError("Installer reported an error")
-        if find([r for r in words if r[1]>.5 and r[2]>.55],"fatto fine done termina finito") and find(words,"riavvia restart riavviare reboot"):
+        if find([r for r in words if r[1]>.5 and r[2]>.55],"fatto fine done termina finito") and find(words,"riavvia restart riavviare riavvio reboot"):
             print("Calamares reached the final screen",flush=True)
             return
     raise RuntimeError("Calamares completion not confirmed")
