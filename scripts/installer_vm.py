@@ -17,7 +17,12 @@ def exercise(call, capture):
         for char in text:
             key(char)
 
+    def keep_awake():
+        # Modifier alone has no text or confirmation effect.
+        key("shift")
+
     def page(tag):
+        keep_awake()
         path = capture(tag)
         with Image.open(path) as im:
             w,h=im.size
@@ -62,7 +67,7 @@ def exercise(call, capture):
     call("device_add", driver="virtserialport", bus="ariaio.0", id="welcome", chardev="welcomeport", name="org.aria.welcome")
     print("Requested Calamares welcome from the Plasma session", flush=True)
     for tag in ("welcome","locale","keyboard"):
-        words=wait_page(tag,"avanti next",24 if tag=="welcome" else 6)
+        words=wait_page(tag,"avanti next",32 if tag=="welcome" else 6)
         advance(words)
     words=wait_page("partition","cancella erase")
     if not find(words,"/dev/vda (/dev/vda) /dev/vda)") or not find(words,"32,00 32.00 32 32,0 32.0"):

@@ -38,7 +38,10 @@ if [ "$(cat /sys/class/dmi/id/product_name 2>/dev/null)" = ARIA-UEFI-TEST ]; the
     for i in $(seq 1 240); do
         if grep -qsx 'org[.]aria[.]welcome' /sys/class/virtio-ports/*/name; then
             echo ARIA_OPEN_WELCOME >>"$log"
-            exec /usr/local/bin/ariainstall >>"$log" 2>&1
+            status=0
+            /usr/local/bin/ariainstall >>"$log" 2>&1 || status=$?
+            echo "ARIA_INSTALLER_EXIT=$status" >>"$log"
+            exit "$status"
         fi
         sleep 2
     done
@@ -61,7 +64,13 @@ cat > /usr/local/bin/ariainstall <<'LAUNCH'
 #!/bin/sh
 set -eu
 grep -qw 'boot=live' /proc/cmdline || exit 1
-export QT_QPA_PLATFORM=xcb
+# Keep Debian's launcher as the fallback when session auth is unavailable.
+if [ -n "${DISPLAY:-}" ] && [ -r "${XAUTHORITY:-}" ] && sudo -n -v 2>/dev/null; then
+    # Use the session cookie without modifying the X server access list.
+    exec sudo -n -H /usr/bin/env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" \
+        LANG="${LANG:-it_IT.UTF-8}" QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software \
+        /usr/bin/calamares -D 6
+fi
 exec /usr/bin/calamares-install-debian
 LAUNCH
 chmod 755 /usr/local/bin/ariainstall

@@ -74,7 +74,11 @@ jobs:
           sudo apt-get install -y qemu-system-x86 qemu-utils ovmf tesseract-ocr tesseract-ocr-ita python3-pil
       - name: Boot read-only USB
         timeout-minutes: 85
-        run: python3 scripts/validate-uefi.py --install
+        run: |
+          if [ -c /dev/kvm ] && command -v setfacl >/dev/null; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm || true
+          fi
+          python3 scripts/validate-uefi.py --install
       - name: Check installed accounts on the powered-off VM
         run: |
           sudo apt-get install -y --no-install-recommends libguestfs-tools linux-image-generic

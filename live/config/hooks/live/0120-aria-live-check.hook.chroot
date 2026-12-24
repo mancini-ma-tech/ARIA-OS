@@ -40,18 +40,16 @@ for i in $(seq 1 120); do
             test -x /usr/bin/calamares
             test -x /usr/bin/calamares-install-debian
             echo ARIA_LIVE_WAYLAND_OK
-            # Only copy fixed markers from the unprivileged user session.
-            for j in $(seq 1 120); do
+            # No unrestricted log forwarding: emit only launch diagnostics
+            # from the disposable QEMU session, before account input.
+            uid_aria=$(id -u aria)
+            for j in $(seq 1 80); do
                 if pgrep -x calamares >/dev/null; then
                     echo ARIA_CALAMARES_RUNNING
-                    exit 0
                 fi
-                if (( j % 5 == 1 )); then
-                    runuser -u aria -- grep -Ex 'ARIA_SESSION_READY|ARIA_OPEN_WELCOME' "/run/user/$(id -u aria)/aria-welcome.log" || true
-                fi
-                sleep 2
+                runuser -u aria -- grep -Ei '^(ARIA_|.*(failed to load|cannot load|invalid branding|not found|fatal|error|exception|denied|could not|cannot open|missing module|aborted|segmentation fault))' "/run/user/$uid_aria/aria-welcome.log" 2>/dev/null | tail -10 | cut -c1-240 || :
+                sleep 5
             done
-            echo ARIA_CALAMARES_NOT_DETECTED
             exit 0
         fi
     else
