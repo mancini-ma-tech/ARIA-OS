@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ARIA Update
+Comment=Gestione aggiornamenti Debian
+Exec=/usr/local/bin/aria-center --page update
+Icon=aria-underground
+Terminal=false
+Categories=Settings;PackageManager;

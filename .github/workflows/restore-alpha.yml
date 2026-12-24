@@ -1,0 +1,77 @@
+name: ARIA OS - Restore verified Alpha release
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - genesis/beta
+    paths:
+      - '.github/workflows/restore-alpha.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-alpha:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify that the historical build matches the Alpha tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v0.1.0-alpha" --jq .object.sha)" = eabf89930165c1599dc53580e9b6962cdf0a08ca
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/51579218964" --jq .head_sha)" = eabf89930165c1599dc53580e9b6962cdf0a08ca
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARIA-OS-Genesis-amd64
+          run-id: 51579218964
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Verify checksum
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+      - name: Install VM tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 qemu-utils ovmf tesseract-ocr tesseract-ocr-ita python3-pil
+      - name: Retest original Alpha
+        timeout-minutes: 85
+        run: |
+          if [ -c /dev/kvm ] && command -v setfacl >/dev/null; then
+            sudo setfacl -m "u:$(id -un):rw" /dev/kvm || true
+          fi
+          python3 scripts/test_installer_vm.py
+          python3 scripts/validate-uefi.py --install
+      - name: Verify installed accounts
+        run: |
+          sudo apt-get install -y --no-install-recommends libguestfs-tools linux-image-generic
+          bash scripts/check-installed-legacy.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Alpha-revalidation-evidence
+          path: evidence/
+          retention-days: 7
+  publish-alpha:
+    needs: verify-alpha
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARIA-OS-Genesis-amd64
+          run-id: 51579218964
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Add exact verified assets to existing Alpha release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-release.sh alpha dist

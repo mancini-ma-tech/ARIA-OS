@@ -12,6 +12,8 @@ if [ "$grub_platform" = "efi" ]; then
     insmod png
     background_image /boot/grub/aria.png
 fi
+set color_normal=light-gray/black
+set color_highlight=white/magenta
 set menu_color_normal=light-gray/black
 set menu_color_highlight=white/magenta
 GRUB

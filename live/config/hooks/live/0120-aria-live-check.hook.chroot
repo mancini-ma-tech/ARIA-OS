@@ -39,6 +39,24 @@ for i in $(seq 1 120); do
             done
             test -x /usr/bin/calamares
             test -x /usr/bin/calamares-install-debian
+            uid_live=$(id -u aria)
+            runuser -u aria -- env XDG_RUNTIME_DIR="/run/user/$uid_live" QT_QPA_PLATFORM=offscreen /usr/local/bin/aria-center --self-test
+            swapon --show
+            if ! swapon --show=NAME --noheadings | grep -qw /dev/zram0; then
+                echo ARIA_ZRAM_MISSING
+                exit 1
+            fi
+            echo ARIA_ZRAM_OK
+            profile=$(runuser -u aria -- mktemp -d)
+            if runuser -u aria -- timeout 60 /usr/bin/chromium --headless --disable-gpu --disable-dev-shm-usage --no-first-run --user-data-dir="$profile" --dump-dom file:///usr/share/aria/welcome.html > /tmp/aria-browser-test.html 2>/tmp/aria-browser-test.log &&
+               grep -q '<h1>Benvenuto in ARIA</h1>' /tmp/aria-browser-test.html; then
+                echo ARIA_BROWSER_OK
+            else
+                echo ARIA_BROWSER_FAILED
+                tail -20 /tmp/aria-browser-test.log
+                exit 1
+            fi
+            runuser -u aria -- rm -rf -- "$profile"
             echo ARIA_LIVE_WAYLAND_OK
             # No unrestricted log forwarding: emit only launch diagnostics
             # from the disposable QEMU session, before account input.

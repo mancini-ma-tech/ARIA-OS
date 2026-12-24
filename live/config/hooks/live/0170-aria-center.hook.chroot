@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+chmod 755 /usr/local/bin/aria-center
+for file in /usr/share/applications/aria-center.desktop /usr/share/applications/aria-store.desktop /usr/share/applications/aria-update.desktop /usr/share/applications/aria-hardware-test.desktop /etc/systemd/zram-generator.conf.d/60-aria.conf; do
+    test -s "$file"
+done
+runtime=$(mktemp -d)
+trap 'rmdir "$runtime" 2>/dev/null || true' EXIT
+XDG_RUNTIME_DIR="$runtime" QT_QPA_PLATFORM=offscreen /usr/local/bin/aria-center --self-test

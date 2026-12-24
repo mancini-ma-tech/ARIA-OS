@@ -2,13 +2,13 @@
 
 # ARIA OS
 
-**PROJECT GENESIS　/　0.1.0 ALPHA　/　UNDERGROUND**
+**PROJECT GENESIS　/　0.2.0 BETA　/　UNDERGROUND**
 
 ![Debian 13](https://img.shields.io/badge/Debian_13-Trixie-302440?style=flat-square)
 ![Desktop](https://img.shields.io/badge/KDE_Plasma-Wayland-7746C2?style=flat-square)
 ![Architecture](https://img.shields.io/badge/UEFI-x86__64-302440?style=flat-square)
 
-[Prova la Live](Documentation/Genesis-Alpha.md)　·　[Verifica in QEMU](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819/job/159401618337)　·　[English](README.en.md)
+[Download](https://github.com/mancini-ma-tech/ARIA-OS/releases)　·　[Prova la Beta](Documentation/Beta.md)　·　[Verifica in QEMU](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819/job/159401618337)　·　[English](README.en.md)
 
 </div>
 
@@ -36,12 +36,16 @@ Il **24 dicembre 2026** la [build Alpha](https://github.com/mancini-ma-tech/ARIA
 | Seguire lo sviluppo | [Pull request #2](https://github.com/mancini-ma-tech/ARIA-OS/pull/2) · [GitHub Actions](https://github.com/mancini-ma-tech/ARIA-OS/actions) |
 | Segnalare un problema | [Apri una segnalazione](https://github.com/mancini-ma-tech/ARIA-OS/issues/new/choose) |
 
+## Genesis 0.2.0 Beta
+
+Chromium, ARIA Center, Store, Update, test hardware, zram e una grafica di avvio Underground aggiornata. Le build convalidate sul ramo main pubblicano automaticamente la ISO e il checksum nelle [Release](https://github.com/mancini-ma-tech/ARIA-OS/releases). [Guida e collaudo hardware](Documentation/Beta.md).
+
 ## Prossimi passi
 
 - [x] Avviare il desktop Underground e verificare Calamares in QEMU.
 - [ ] Provare USB diretta e Ventoy su hardware reale, documentando modello e firmware.
 - [ ] Verificare Wi-Fi, Bluetooth, audio, touchpad e sospensione.
-- [ ] Pubblicare una versione Alpha con ISO, checksum e limiti noti.
+- [ ] Raccogliere rapporti hardware e misure di memoria prima della versione stabile.
 
 **Progetti futuri** · Glass per l’interfaccia, Core e Intelligence per i servizi e l’assistente, Terminal per i comandi, Store per le applicazioni, Connect e Bridge per l’integrazione con altri dispositivi e software.
 

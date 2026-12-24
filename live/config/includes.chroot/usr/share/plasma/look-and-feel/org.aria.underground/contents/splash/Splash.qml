@@ -2,7 +2,7 @@ import QtQuick
 Rectangle {
     id: root
     property int stage: 0
-    color: "#09070f"
+    gradient: Gradient { GradientStop { position: 0.0; color: "#09070f" } GradientStop { position: 1.0; color: "#1d1233" } }
     Column {
         anchors.centerIn: parent
         spacing: 22
@@ -21,7 +21,7 @@ Rectangle {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "G E N E S I S    /    0.1.0"
+            text: "G E N E S I S    /    0.2.0   B E T A"
             color: "#baa2dc"
             font.pixelSize: 12
         }
