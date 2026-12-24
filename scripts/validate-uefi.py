@@ -22,7 +22,7 @@ args = """qemu-system-x86_64 -machine q35,accel=kvm:tcg -smbios type=1,product=A
 -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd
 -drive if=pflash,format=raw,file=vars.fd
 -drive file=blank.qcow2,format=qcow2,if=virtio
--device qemu-xhci -device usb-tablet -drive if=none,id=stick,format=raw,readonly=on,file=dist/ARIA-OS-Genesis-amd64.iso
+-device qemu-xhci -device usb-tablet -device virtio-serial-pci,id=ariaio -chardev null,id=welcomeport -drive if=none,id=stick,format=raw,readonly=on,file=dist/ARIA-OS-Genesis-amd64.iso
 -device usb-storage,drive=stick,bootindex=1,removable=on
 -display none -vga virtio -nic none -no-reboot
 -serial file:evidence/serial.log -qmp unix:qmp.sock,server=on,wait=off""".split()
@@ -40,8 +40,8 @@ try:
     stream = sock.makefile("rb")
     assert "QMP" in json.loads(stream.readline())
 
-    def call(name, **args):
-        sock.sendall((json.dumps(dict(execute=name, arguments=args))+"\n").encode())
+    def call(command, **args):
+        sock.sendall((json.dumps(dict(execute=command, arguments=args))+"\n").encode())
         while True:
             msg = json.loads(stream.readline())
             if "error" in msg:

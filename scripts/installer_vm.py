@@ -51,21 +51,18 @@ def exercise(call, capture):
         for i in range(tries):
             time.sleep(8)
             words=page("%s-%02d"%(tag,i))
-            if find(words,labels):
+            if find(words,labels) and (tag != "welcome" or find(words, "aria benvenuti benvenuto welcome")):
                 return words
         raise RuntimeError("Cannot confirm installer page "+tag)
 
     def advance(words):
         click(find([r for r in words if r[1]>.5 and r[2]>.55],"avanti next"))
 
-    # KRunner opens the Debian installer wrapper via a temporary Live alias.
-    key("alt+f2")
-    time.sleep(5)
-    type_text("ariainstall")
-    time.sleep(5)
-    key("ret")
+    # Only the disposable Live VM receives this named port.
+    call("device_add", driver="virtserialport", bus="ariaio.0", id="welcome", chardev="welcomeport", name="org.aria.welcome")
+    print("Requested Calamares welcome from the Plasma session", flush=True)
     for tag in ("welcome","locale","keyboard"):
-        words=wait_page(tag,"avanti next",15 if tag=="welcome" else 6)
+        words=wait_page(tag,"avanti next",24 if tag=="welcome" else 6)
         advance(words)
     words=wait_page("partition","cancella erase")
     if not find(words,"/dev/vda (/dev/vda) /dev/vda)") or not find(words,"32,00 32.00 32 32,0 32.0"):
