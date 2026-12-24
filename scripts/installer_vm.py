@@ -1,5 +1,7 @@
 """Operate only the private QMP socket of validate-uefi's throwaway VM."""
 import csv
+from pathlib import Path
+import re
 import io
 import secrets
 import string
@@ -56,7 +58,16 @@ def exercise(call, capture):
         for i in range(tries):
             time.sleep(8)
             words=page("%s-%02d"%(tag,i))
+            serial = Path("evidence/serial.log").read_text(errors="replace")
+            if "ERROR: FATAL" in serial or "key not found:" in serial:
+                raise RuntimeError("Calamares configuration failed; inspect serial.log")
+            if tag == "welcome" and "ARIA_INSTALLER_EXIT=" in serial:
+                raise RuntimeError("Calamares exited before showing welcome; inspect serial.log")
+            if tag in ("welcome","locale","keyboard"):
+                if not find([r for r in words if r[1]>.5 and r[2]>.55],labels):
+                    continue
             if find(words,labels) and (tag != "welcome" or find(words, "aria benvenuti benvenuto welcome")):
+                print("Calamares page detected:", tag, flush=True)
                 return words
         raise RuntimeError("Cannot confirm installer page "+tag)
 
@@ -70,7 +81,8 @@ def exercise(call, capture):
         words=wait_page(tag,"avanti next",32 if tag=="welcome" else 6)
         advance(words)
     words=wait_page("partition","cancella erase")
-    if not find(words,"/dev/vda (/dev/vda) /dev/vda)") or not find(words,"32,00 32.00 32 32,0 32.0"):
+    devices = set(re.findall(r"/dev/[a-z]+", " ".join(w[0] for w in words)))
+    if devices != {"/dev/vda"} or not find(words,"32,00 32.00 32 32,0 32.0"):
         raise RuntimeError("Disposable 32 GiB vda not confirmed")
     click(find(words,"cancella erase"))
     time.sleep(5)
@@ -86,14 +98,16 @@ def exercise(call, capture):
     type_text(password)
     time.sleep(3)
     advance(page("user-ready"))
-    words=wait_page("summary","installa install")
-    if not any("/dev/vda" in r[0] for r in words):
+    words=wait_page("summary","riepilogo summary sommario")
+    if set(re.findall(r"/dev/[a-z]+", " ".join(w[0] for w in words))) != {"/dev/vda"}:
         raise RuntimeError("Target not confirmed in summary")
     click(find([r for r in words if r[2]>.55],"installa install"))
     time.sleep(4)
     words=page("confirm")
-    if find(words,"ora now"):
-        click(find(words,"ora now"))
+    confirm=find([r for r in words if .25 < r[1] < .8 and .35 < r[2] < .75],"ora now")
+    if not confirm:
+        raise RuntimeError("No confirmation dialog on disposable disk")
+    click(confirm)
     for i in range(90):
         time.sleep(25)
         words=page("install-%02d"%i)

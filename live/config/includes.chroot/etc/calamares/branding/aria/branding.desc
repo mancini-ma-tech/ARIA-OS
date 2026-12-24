@@ -33,3 +33,7 @@ style:
     SidebarText: "#DED1F8"
     SidebarTextCurrent: "#FFFFFF"
     SidebarBackgroundCurrent: "#6532AD"
+
+# Use the packaged wallpaper with Calamares' static image slideshow.
+slideshow:
+    - /usr/share/wallpapers/ARIA-Underground/contents/images/1920x1080.jpg

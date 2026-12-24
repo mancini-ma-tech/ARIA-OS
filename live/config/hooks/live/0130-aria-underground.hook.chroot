@@ -74,3 +74,20 @@ fi
 exec /usr/bin/calamares-install-debian
 LAUNCH
 chmod 755 /usr/local/bin/ariainstall
+# Fail in the chroot if Calamares cannot resolve a required branding asset.
+python3 - <<'PY'
+from pathlib import Path
+import yaml
+root = Path("/etc/calamares")
+name = yaml.safe_load((root / "settings.conf").read_text())["branding"]
+theme = root / "branding" / name
+meta = yaml.safe_load((theme / "branding.desc").read_text())
+slides = meta["slideshow"]
+if not isinstance(slides, list) or not slides:
+    raise SystemExit("Expected an image slideshow")
+for file in slides + [meta["images"][k] for k in ("productLogo","productIcon","productWelcome")]:
+    path = theme / file
+    if not path.is_file() or not path.stat().st_size:
+        raise SystemExit(f"Missing Calamares asset: {path}")
+print("Verified Calamares branding", name)
+PY
