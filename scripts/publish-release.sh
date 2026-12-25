@@ -36,6 +36,18 @@ if [ "$mode" = alpha ]; then
     actual=$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)
     test "$actual" = "$target"
 else
+    # A tag must exist before creating a draft: otherwise GitHub can assign an
+    # untagged-* placeholder and neither lookup nor upload by tag will work.
+    # Never move an existing tag; only tag the exact verified source commit.
+    if ! gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha > "$tmp/tag" 2>/dev/null; then
+        gh api --method POST "repos/$repo/git/refs" \
+            -f ref="refs/tags/$tag" -f sha="$target" >/dev/null
+    fi
+    actual=$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)
+    if [ "$actual" != "$target" ]; then
+        echo "Release tag $tag points to $actual, expected $target; refusing publication." >&2
+        exit 1
+    fi
     existing_id=$(find_release_id)
     if [ -z "$existing_id" ]; then
         cat > "$tmp/notes.md" <<EOF
@@ -53,21 +65,20 @@ Verify the downloaded ISO beside SHA256SUMS with \`sha256sum -c SHA256SUMS\`.
 Source: $target
 Validation: https://github.com/$repo/actions/runs/${GITHUB_RUN_ID:?}
 EOF
-        gh release create "$tag" --repo "$repo" --target "$target" \
+        gh release create "$tag" --repo "$repo" --target "$target" --verify-tag \
             --title "$title" --notes-file "$tmp/notes.md" --prerelease --draft --latest=false
     fi
 fi
 release_id=$(find_release_id)
-[[ "$release_id" =~ ^[0-9]+$ ]]
+if ! [[ "$release_id" =~ ^[0-9]+$ ]]; then
+    echo "Expected exactly one release ID for $tag; refusing publication." >&2
+    exit 1
+fi
 asset_api="repos/$repo/releases/$release_id"
 gh api "$asset_api" > "$tmp/release.json"
 if [ "$mode" = beta ]; then
-    # A tag from a previous successful attempt must refer to the same commit.
-    if gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha > "$tmp/tag" 2>/dev/null; then
-        test "$(cat "$tmp/tag")" = "$target"
-    else
-        jq -e --arg sha "$target" '.draft and .target_commitish == $sha' "$tmp/release.json" >/dev/null
-    fi
+    # Recheck the tag after resolving the release, before uploading any asset.
+    test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
 fi
 
 for file in "$iso" SHA256SUMS; do
