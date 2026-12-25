@@ -1,23 +1,24 @@
-[English](./BUILD.md) | [Italiano](./BUILD.it.md)
+[English](BUILD.md) · [Italiano](BUILD.it.md)
 
-# Piano di compilazione
+# Guida alla compilazione
 
-**Stato:** configurazione non implementata né testata. I comandi preparano un ambiente Debian proposto, non una ISO ARIA OS.
+## Prerequisiti
+Usa una VM Debian x86-64 isolata o runner CI sacrificabile con spazio sufficiente. La build scarica molti pacchetti e usa privilegi elevati; non eseguire il workflow privilegiato su un host di produzione. La VM da 4 GiB della CI è il **test di avvio**, non il requisito minimo di compilazione.
 
-## Host
-Usare una VM Debian stable x86-64 (consigliata su Windows) o un host Debian compatibile. Risorse suggerite: 4 thread CPU, 8 GB RAM e 40 GB liberi, da adattare all’hardware disponibile. Creare uno snapshot prima degli esperimenti.
+Clona la repo, esamina ramo e hook, poi su Debian Trixie sacrificabile installa le dipendenze:
 
 ```bash
-sudo apt update
-sudo apt install git live-build xorriso qemu-system-x86
+sudo apt-get update
+sudo apt-get install -y git sudo live-build debootstrap xorriso squashfs-tools ca-certificates
+bash scripts/preflight.sh
 ```
 
-## Pipeline futura
-1. Fissare versione Debian e input dei pacchetti.
-2. Aggiungere la configurazione live-build in `live/` e revisionare gli hook.
-3. Compilare in un ambiente Linux isolato con privilegi appropriati.
-4. Avviare la ISO in QEMU e testare la sessione grafica.
-5. Generare checksum SHA-256 e pubblicare i risultati dei test.
-6. Copiare la ISO su una chiavetta Ventoy esistente e testare l’avvio fisico.
+La CI rende eseguibili `live/auto/config` e gli hook prima di `bash scripts/build.sh` in un container Debian Trixie privilegiato. Replica i passaggi solo in un ambiente isolato; vedi [workflow](../../.github/workflows/build-iso.yml). Esegui `bash scripts/build.sh` dalla radice dopo aver preparato i permessi. Lo script usa `lb config` e `lb build`, spostando la ISO in `dist/ARIA-OS-Genesis-amd64.iso`.
 
-Non ripartizionare né formattare il disco host. Installare Ventoy può cancellare la chiavetta selezionata: eseguire prima un backup. Secure Boot e compatibilità hardware richiedono test. Non dichiarare supporto Ventoy prima della verifica.
+```bash
+cd dist
+sha256sum ARIA-OS-Genesis-amd64.iso > SHA256SUMS
+sha256sum -c SHA256SUMS
+```
+
+Compilazione non significa validazione: segui [test](../TESTING.md). Le build locali possono differire perché repository e immagini runner cambiano. Non dichiarare riproducibilità bit per bit senza input fissati e confronto. Vedi [rilasci](../RELEASE-PROCESS.md).

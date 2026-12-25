@@ -1,26 +1,31 @@
-# ARIA OS · Genesis 0.2.0 Beta
+<div align="center">
 
-[Italiano](README.md) · [Tested source](https://github.com/mancini-ma-tech/ARIA-OS/tree/dde50de4b1f8e9f5d4943eb9924b1ebdaa28e695) · [UEFI test log](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819/job/159401618337)
+# ARIA OS — Project Genesis
 
-![Underground desktop in the Italian Live session](Documentation/underground.png)
+**UNDERGROUND / 0.2.0 BETA**
 
-ARIA OS is a Debian 13 Live distribution created by [Massimiliano Mancini](https://github.com/mancini-ma-tech). Underground combines KDE Plasma on Wayland with a violet desktop theme, a floating panel and the Calamares installer.
+[Italiano](README.md) · [Documentation](Documentation/README.md) · [Releases](https://github.com/mancini-ma-tech/ARIA-OS/releases) · [Builds](https://github.com/mancini-ma-tech/ARIA-OS/actions)
 
-## Current Beta
+![Underground desktop](Documentation/underground.png)
 
-[Download the verified ISO and SHA256SUMS](https://github.com/mancini-ma-tech/ARIA-OS/releases). The Beta introduces Chromium, ARIA Center, Store, Update, hardware reports and compressed RAM swap. Releases from main are gated by VM validation. Physical hardware and Secure Boot still need testing.
+*Dark by design. Built on Linux.*
 
-## Historical Alpha validation
+</div>
 
-1. Open the [tested build](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819) and download the temporary **ARIA-OS-Genesis-amd64** artifact while available. Sign in to GitHub first. If it has expired, check [Releases](https://github.com/mancini-ma-tech/ARIA-OS/releases).
-2. Extract the ZIP and run `sha256sum -c SHA256SUMS` in the extracted directory. Stop if verification fails.
-3. Start with an isolated x86-64 UEFI VM, 2 virtual CPUs, 4 GiB RAM and an empty 32 GiB virtual disk. Attach the ISO read-only. Keep physical disks disconnected.
-4. Choose **Live system (amd64)**. Use `aria-info` to identify the system and `aria-check` to inspect services. The Live session defaults to Italian.
+## Identity
+ARIA OS is an experimental Debian 13 Trixie distribution by [Massimiliano Mancini](https://github.com/mancini-ma-tech). Underground pairs KDE Plasma on Wayland with a violet desktop theme, floating panel and Calamares. The Beta includes Chromium, ARIA Center, Store, Update, Hardware Test, zram and new-account Baloo defaults.
 
-On 24 December 2026, QEMU reached the [installer](Documentation/installer.png), [completed installation](Documentation/complete.png) and showed the [installed login screen](Documentation/login.png) after removing the ISO. The temporary account was absent from the installed disk.
+## Validation
+Alpha and Beta reached the installed login screen in QEMU; the Beta checks Live desktop, applications, zram and offline account state. [Alpha test](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819) · [Beta test](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51746789945). A physical Chromebook Blooglet rev4 test and local APT Core upgrade were reported by the project; broader compatibility, Secure Boot, actual installed-session login and snapshot recovery still require validation.
 
-Physical USB boot, Secure Boot and device compatibility remain unverified. Use Live mode only on physical hardware. Report issues [here](https://github.com/mancini-ma-tech/ARIA-OS/issues/new/choose).
+## Native updates
+`genesis/updates` contains the first `aria-core` package (0.2.1-1) and development workflow. The remote signed APT repository and integrated ARIA version upgrades are planned, not installed features. ISO release publication is under correction. See [Core](Documentation/ARIA-CORE.md), [APT repository](Documentation/APT-REPOSITORY.md) and [release process](Documentation/RELEASE-PROCESS.md).
 
-Glass, Core, Intelligence, Terminal, Store, Connect and Bridge are planned components. See [the Italian overview](README.md) for milestones.
+## Start safely
+Use a verified ISO and SHA256SUMS from Releases when both are available, or a successful build/boot artifact. Try a disposable QEMU/OVMF VM or read-only Live USB before installation; back up important data.
 
-© 2026 Massimiliano Mancini · Original materials are subject to the [proprietary license](LICENSE). Third-party licenses remain in effect.
+- [Installation](Documentation/INSTALLATION.md) · [Live USB](Documentation/LIVE.md) · [Hardware](Documentation/HARDWARE.md)
+- [Documentation index](Documentation/README.md) · [Roadmap](Documentation/docs/ROADMAP.md) · [Troubleshooting](Documentation/TROUBLESHOOTING.md)
+- [Contributing](Documentation/CONTRIBUTING.md) · [Security](Documentation/SECURITY.md)
+
+© 2026 Massimiliano Mancini · [License](LICENSE) for original ARIA OS materials; third-party components keep their own licenses.

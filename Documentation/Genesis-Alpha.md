@@ -40,3 +40,5 @@ Collega la ISO in sola lettura e scegli **Live system (amd64)**. In Konsole puoi
 ## 5. Documenta il risultato
 
 Annota modello, firmware, modalità di avvio e funzionamento di Wi-Fi, Bluetooth, audio, touchpad e sospensione. [Segnala eventuali problemi](https://github.com/mancini-ma-tech/ARIA-OS/issues/new/choose) rimuovendo dati personali, credenziali e identificativi dai log.
+
+> Nota storica: disponibilità degli artefatti e delle release può cambiare. Per istruzioni bilingui aggiornate consulta [Installazione](INSTALLATION.md), [Live](LIVE.md) e [processo di rilascio](RELEASE-PROCESS.md).

@@ -1,17 +1,9 @@
-[English](./DESIGN.md) | [Italiano](./DESIGN.it.md)
+[English](DESIGN.md) · [Italiano](DESIGN.it.md)
 
-# ARIA Glass — proposta grafica
-Direzione visiva: glassmorphism scuro, accenti viola, animazioni contenute e desktop coerente.
+# Sistema di design
 
-| Token | Valore proposto |
-|---|---|
-| Sfondo | #101018 |
-| Superficie | #222235 |
-| Accento | #A78BFA |
-| Testo principale | #F5F3FF |
+## Underground attuale
+Genesis usa tema e valori Plasma, artwork personalizzato, splash, branding SDDM, pannello flottante e profilo Konsole. ARIA Center usa accenti viola e interfaccia PyQt5 scura. La fonte autorevole è la configurazione implementata; vedi [Brand](../BRAND.md) e [Desktop](../DESKTOP.md).
 
-## Desktop
-Barra di stato superiore, dock inferiore, launcher con ricerca e pannello IA laterale facoltativo. Usare sfocatura reale del compositor solo se supportata, con alternative opache. Offrire navigazione da tastiera, focus visibile, movimento ridotto e scala regolabile. Verificare il contrasto su sfondi variabili.
-
-## Prestazioni
-Misurare memoria, tempo di avvio e reattività in VM e su hardware fisico prima di pubblicare requisiti minimi. Rendere sfocatura e animazioni facoltative. L’IA non deve essere necessaria per l’uso base del desktop.
+## Futuro ARIA Glass
+Shell Qt/QML, pannello IA facoltativo, ricerca e blur opzionale sono proposte, non funzionalità incluse. Non promettere compatibilità Windows universale o un compositor personalizzato. Preferisci contrasto leggibile, focus tastiera, scala, movimento ridotto e alternative opache. Prova su target da 4 GiB e riporta misure invece di dichiarare guadagni.

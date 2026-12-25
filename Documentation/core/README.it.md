@@ -1,5 +1,7 @@
-[English](./README.md) | [Italiano](./README.it.md)
+[English](README.md) · [Italiano](README.it.md)
 
 # ARIA Core
 
-Riservato alla futura implementazione. Consulta [architettura](../docs/ARCHITECTURE.it.md).
+Un primo pacchetto nativo Bash di informazioni è in `genesis/updates`. Servizi Rust e IPC sono proposte. Vedi [Core](../ARIA-CORE.md).
+
+[Indice documentazione](../README.it.md).

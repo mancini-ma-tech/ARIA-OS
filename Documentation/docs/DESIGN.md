@@ -1,18 +1,9 @@
-[English](./DESIGN.md) | [Italiano](./DESIGN.it.md)
+[English](DESIGN.md) · [Italiano](DESIGN.it.md)
 
-# ARIA Glass — design proposal
+# Design system
 
-Visual direction: dark glassmorphism, violet accents, restrained motion and a coherent desktop layout.
+## Actual Underground
+Genesis uses Plasma's theme and defaults, custom artwork, splash, SDDM branding, floating panel and Konsole profile. ARIA Center uses violet accents and a dark PyQt5 interface. The source of truth is the implemented configuration; see [Brand](../BRAND.md) and [Desktop](../DESKTOP.md).
 
-| Token | Proposed value |
-|---|---|
-| Background | #101018 |
-| Surface | #222235 |
-| Accent | #A78BFA |
-| Primary text | #F5F3FF |
-
-## Desktop
-A top status bar, bottom application dock, searchable launcher and optional AI side panel. Use real compositor blur only when supported, with opaque fallbacks. Provide keyboard navigation, visible focus, reduced motion and adjustable scaling. Validate contrast over variable backgrounds.
-
-## Performance
-Measure memory, startup time and responsiveness in a VM and on physical hardware before publishing minimum requirements. Make blur and animation optional. AI must not be required for basic desktop operation.
+## Future ARIA Glass
+A Qt/QML shell, optional AI panel, search and optional blur are proposals, not included features. Do not promise universal Windows compatibility or custom compositor support. Prefer readable contrast, keyboard focus, adjustable scale, reduced motion and opaque fallbacks. Test on a 4 GiB target and report measurements rather than asserting gains.

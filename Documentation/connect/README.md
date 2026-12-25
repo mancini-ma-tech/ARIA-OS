@@ -1,5 +1,7 @@
-[English](./README.md) | [Italiano](./README.it.md)
+[English](README.md) · [Italiano](README.it.md)
 
 # ARIA Connect
 
-Reserved for future implementation. See [architecture](../docs/ARCHITECTURE.md).
+Planned authenticated device pairing, initially Android; not an installed Beta service. See [Architecture](../docs/ARCHITECTURE.md).
+
+[Documentation index](../README.md).
