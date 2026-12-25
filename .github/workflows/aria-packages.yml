@@ -21,9 +21,11 @@ jobs:
           chmod 755 packages/aria-core/usr/bin/aria-core
           bash -n packages/aria-core/usr/bin/aria-core
           mkdir -p output
-          dpkg-deb --root-owner-group --build packages/aria-core output/aria-core_0.2.1-1_all.deb
-          apt-get install -y ./output/aria-core_0.2.1-1_all.deb
-          aria-core | grep -Fx 'Core: 0.2.1'
+          dpkg-deb --root-owner-group --build packages/aria-core output/
+          version=$(dpkg-deb -f output/*.deb Version)
+          apt-get install -y ./output/*.deb
+          test "$(dpkg-query -W -f='${Version}' aria-core)" = "$version"
+          aria-core | grep -Fx "Core: ${version%-*}"
           dpkg-query -W aria-core
           cd output
           sha256sum *.deb > SHA256SUMS
