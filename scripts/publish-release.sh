@@ -30,26 +30,32 @@ repo=${GITHUB_REPOSITORY:?}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 find_release_id() {
-    gh api "repos/$repo/releases" --paginate --jq ".[] | select(.tag_name == \"$tag\") | .id"
+    # Retries can find drafts even if GitHub assigned an untagged-* placeholder.
+    gh api "repos/$repo/releases" --paginate | jq -r --arg tag "$tag" \
+        --arg title "${title:-}" --arg source "Source: $target" \
+        --arg validation "Validation: https://github.com/$repo/actions/runs/${GITHUB_RUN_ID:-}" '
+        .[] | select(.tag_name == $tag or
+            (.draft == true and ($title != "") and .name == $title and
+             ((.tag_name // "") | startswith("untagged-")) and
+             ((.body // "") | split("\n") | index($source) != null) and
+             ((.body // "") | split("\n") | index($validation) != null))) | .id'
 }
-if [ "$mode" = alpha ]; then
-    actual=$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)
-    test "$actual" = "$target"
-else
-    # A tag must exist before creating a draft: otherwise GitHub can assign an
-    # untagged-* placeholder and neither lookup nor upload by tag will work.
-    # Never move an existing tag; only tag the exact verified source commit.
+
+if [ "$mode" = beta ]; then
+    # Ensure the tag points to the exact tested commit; never move it.
     if ! gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha > "$tmp/tag" 2>/dev/null; then
         gh api --method POST "repos/$repo/git/refs" \
             -f ref="refs/tags/$tag" -f sha="$target" >/dev/null
     fi
-    actual=$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)
-    if [ "$actual" != "$target" ]; then
-        echo "Release tag $tag points to $actual, expected $target; refusing publication." >&2
-        exit 1
-    fi
-    existing_id=$(find_release_id)
-    if [ -z "$existing_id" ]; then
+fi
+actual=$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)
+if [ "$actual" != "$target" ]; then
+    echo "Release tag $tag points to $actual, expected $target; refusing publication." >&2
+    exit 1
+fi
+
+release_id=$(find_release_id)
+if [ "$mode" = beta ] && [ -z "$release_id" ]; then
         cat > "$tmp/notes.md" <<EOF
 # Genesis Underground · 0.2.0 Beta
 
@@ -65,20 +71,31 @@ Verify the downloaded ISO beside SHA256SUMS with \`sha256sum -c SHA256SUMS\`.
 Source: $target
 Validation: https://github.com/$repo/actions/runs/${GITHUB_RUN_ID:?}
 EOF
-        gh release create "$tag" --repo "$repo" --target "$target" --verify-tag \
-            --title "$title" --notes-file "$tmp/notes.md" --prerelease --draft --latest=false
-    fi
+    # Use the ID from the creation response, never rediscover a fresh draft by tag.
+    gh api --method POST "repos/$repo/releases" \
+        -f tag_name="$tag" -f target_commitish="$target" -f name="$title" \
+        -f body="$(cat "$tmp/notes.md")" -F draft=true -F prerelease=true \
+        -f make_latest=false > "$tmp/created.json"
+    release_id=$(jq -er '.id | select(type == "number")' "$tmp/created.json")
 fi
-release_id=$(find_release_id)
 if ! [[ "$release_id" =~ ^[0-9]+$ ]]; then
     echo "Expected exactly one release ID for $tag; refusing publication." >&2
     exit 1
 fi
+echo "Using release ID $release_id"
 asset_api="repos/$repo/releases/$release_id"
 gh api "$asset_api" > "$tmp/release.json"
 if [ "$mode" = beta ]; then
-    # Recheck the tag after resolving the release, before uploading any asset.
+    # Verify both the real tag and the selected draft identity before uploading.
     test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
+    jq -e --arg tag "$tag" --arg title "$title" --arg source "Source: $target" \
+        --arg validation "Validation: https://github.com/$repo/actions/runs/${GITHUB_RUN_ID:?}" \
+        '.prerelease == true and (.tag_name == $tag or (.draft == true and .name == $title and
+          ((.tag_name // "") | startswith("untagged-")) and
+          ((.body // "") | split("\n") | index($source) != null) and
+          ((.body // "") | split("\n") | index($validation) != null)))' "$tmp/release.json" >/dev/null
+else
+    jq -e --arg tag "$tag" '.tag_name == $tag and .draft == false and .prerelease == true' "$tmp/release.json" >/dev/null
 fi
 
 for file in "$iso" SHA256SUMS; do
@@ -87,7 +104,14 @@ for file in "$iso" SHA256SUMS; do
     gh api "$asset_api" > "$tmp/release.json"
     count=$(jq --arg name "$file" '[.assets[] | select(.name == $name)] | length' "$tmp/release.json")
     if [ "$count" = 0 ]; then
-        gh release upload "$tag" "$file" --repo "$repo"
+        # The upload URL explicitly identifies the release by its numeric ID.
+        upload_url=$(jq -er '.upload_url | split("{")[0]' "$tmp/release.json")
+        expected_url="https://uploads.github.com/repos/$repo/releases/$release_id/assets"
+        test "$upload_url" = "$expected_url"
+        curl --fail-with-body --silent --show-error --request POST \
+            -H "Authorization: Bearer ${GH_TOKEN:?}" -H "Content-Type: application/octet-stream" \
+            -H "Accept: application/vnd.github+json" --data-binary @"$file" \
+            "$upload_url?name=$file" > "$tmp/upload.json"
     fi
     # A pre-existing or newly uploaded asset must match, before publishing.
     gh api "$asset_api" | jq -e --arg name "$file" --arg digest "$digest" --argjson size "$size" \
@@ -95,8 +119,14 @@ for file in "$iso" SHA256SUMS; do
 done
 
 if [ "$mode" = beta ]; then
-    gh release edit "$tag" --repo "$repo" --draft=false --prerelease --latest=false
+    # Assign the final tag and publish the exact numeric release; skip on retry.
+    test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
+    gh api "$asset_api" > "$tmp/release.json"
+    if jq -e '.draft == true' "$tmp/release.json" >/dev/null; then
+        gh api --method PATCH "$asset_api" -f tag_name="$tag" -f target_commitish="$target" \
+            -F draft=false -F prerelease=true -f make_latest=false >/dev/null
+    fi
 fi
 test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
-gh api "$asset_api" | jq -e '.draft == false and .prerelease == true' >/dev/null
+gh api "$asset_api" | jq -e --arg tag "$tag" '.draft == false and .prerelease == true and .tag_name == $tag' >/dev/null
 echo "Published verified assets: https://github.com/$repo/releases/tag/$tag"
