@@ -1,15 +1,14 @@
-
 #!/bin/sh
 
 set -eu
 
 cat > /usr/lib/os-release <<'EOF'
 NAME="ARIA OS"
-PRETTY_NAME="ARIA OS 0.1.0 Genesis"
+PRETTY_NAME="ARIA OS 0.2.0 Beta Genesis"
 ID=aria
 ID_LIKE=debian
-VERSION="0.1.0 (Genesis)"
-VERSION_ID="0.1.0"
+VERSION="0.2.0 Beta (Genesis)"
+VERSION_ID="0.2.0"
 VERSION_CODENAME=genesis
 HOME_URL="https://github.com/mancini-ma-tech/ARIA-OS"
 BUG_REPORT_URL="https://github.com/mancini-ma-tech/ARIA-OS/issues"
@@ -19,4 +18,4 @@ ln -sf ../usr/lib/os-release /etc/os-release
 
 echo "aria" > /etc/hostname
 
-printf 'ARIA OS 0.1.0 Genesis\n' > /etc/issue
+printf 'ARIA OS 0.2.0 Genesis\n' > /etc/issue

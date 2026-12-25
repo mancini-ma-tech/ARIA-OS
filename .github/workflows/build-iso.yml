@@ -21,6 +21,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check release script
+        run: bash -n scripts/publish-release.sh
+
       - name: Build ARIA OS
         run: |
           docker run --rm --privileged \
@@ -92,13 +95,51 @@ jobs:
           fi
           python3 scripts/test_installer_vm.py
           python3 scripts/validate-uefi.py --install
+          if [ "${{ needs.build.result }}" = success ]; then
+            python3 - <<'PY'
+          from pathlib import Path
+          lines = set(Path("evidence/serial.log").read_bytes().splitlines())
+          required = {b"ARIA_CENTER_SELFTEST_OK", b"ARIA_ZRAM_OK", b"ARIA_BROWSER_OK", b"ARIA_LIVE_WAYLAND_OK"}
+          missing = required - lines
+          for marker in sorted(required):
+              print(marker.decode(), "OK" if marker in lines else "MISSING")
+          if missing:
+              raise SystemExit("Missing required Beta diagnostics")
+          PY
+          fi
       - name: Check installed accounts on the powered-off VM
         run: |
           sudo apt-get install -y --no-install-recommends libguestfs-tools linux-image-generic
-          bash scripts/check-installed.sh
+          if [ "${{ needs.build.result }}" = success ]; then
+            bash scripts/check-installed.sh
+          else
+            bash scripts/check-installed-legacy.sh
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Genesis-Live-UEFI-diagnostics
           path: evidence/
           retention-days: 7
+
+  release:
+    name: Publish verified Beta ISO
+    needs: [build, boot]
+    if: github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.boot.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARIA-OS-Genesis-amd64
+          path: dist
+      - name: Publish ISO and SHA256SUMS directly to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish-release.sh beta dist

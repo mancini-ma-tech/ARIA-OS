@@ -28,7 +28,7 @@ def exercise(call, capture):
 
     def type_text(text):
         for char in text:
-            key(char)
+            key("shift+" + char.lower() if char.isupper() else char)
 
     def keep_awake():
         # Modifier alone has no text or confirmation effect.
@@ -101,7 +101,9 @@ def exercise(call, capture):
     type_text("genesis")
     for _ in range(3):
         key("tab")
-    password="".join(secrets.choice(string.ascii_lowercase) for _ in range(16))
+    # Interleave character classes so CrackLib cannot classify the password as a word.
+    # Letters and digits use layout-independent QMP keys on Italian and US keyboards.
+    password="".join(secrets.choice(string.ascii_uppercase)+secrets.choice(string.digits)+secrets.choice(string.ascii_lowercase) for _ in range(8))
     type_text(password)
     key("tab")
     type_text(password)

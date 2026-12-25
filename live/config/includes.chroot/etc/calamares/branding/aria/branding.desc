@@ -10,9 +10,9 @@ windowPlacement: center
 strings:
     productName: ARIA OS
     shortProductName: ARIA
-    version: 0.1.0
-    shortVersion: 0.1.0
-    versionedName: ARIA OS 0.1.0 Genesis
+    version: 0.2.0
+    shortVersion: 0.2.0
+    versionedName: ARIA OS 0.2.0 Beta Genesis
     shortVersionedName: ARIA Genesis
     bootloaderEntryName: ARIA OS
     productUrl: https://github.com/mancini-ma-tech/ARIA-OS

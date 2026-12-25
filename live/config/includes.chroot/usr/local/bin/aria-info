@@ -12,7 +12,7 @@ echo "/_/   \_\_| \_\___/_/   \_\\"
 echo -e "${RESET}"
 
 echo "ARIA OS — Project Genesis"
-echo "Version: 0.1.0 Alpha · Underground"
+echo "Version: 0.2.0 Beta · Underground"
 echo "Kernel: $(uname -r)"
 echo "Architecture: $(uname -m)"
 echo "Hostname: $(hostname)"
