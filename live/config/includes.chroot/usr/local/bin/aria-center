@@ -4,6 +4,7 @@ import argparse
 import datetime
 import os
 import pathlib
+import re
 import sys
 
 from PyQt5 import QtCore as C, QtGui as G, QtWidgets as W
@@ -80,6 +81,21 @@ def report_text(model, firmware, method, results, notes):
              "Metodo: " + method, "", "## Risultati"]
     lines += [f"- {name}: {results.get(name, OUTCOMES[0])}" for name in CHECKS]
     return "\n".join(lines + ["", "## Note", notes.strip() or "Nessuna", ""])
+
+def upgrade_preview(output):
+    """Summarize C-locale apt-get -s output, preserving diagnostics."""
+    summary = re.search(r"^(\d+) upgraded, (\d+) newly installed, (\d+) to remove and (\d+) not upgraded\.", output, re.M)
+    rows = re.findall(r"^Inst (\S+)(?: \[([^\]]+)\])? \((\S+)", output, re.M)
+    if not summary or len(rows) != int(summary[1]) + int(summary[2]):
+        return "Riepilogo non disponibile. Consulta i dettagli APT.\n\n" + output
+    lines = [f"Aggiornamenti {summary[1]} · Nuovi {summary[2]} · Rimozioni {summary[3]} · Rinviati {summary[4]}"]
+    for aria, title in ((True, "Pacchetti aria-*"), (False, "Altri pacchetti")):
+        items = [f"{name}   {old or 'nuovo'} → {new}" for name, old, new in rows
+                 if name.startswith("aria-") == aria]
+        if items:
+            lines.extend(["", title, *items])
+    return "\n".join(lines) + "\n\nDettagli APT\n" + output
+
 
 def apt_command(operation, package=None):
     if operation in ("install", "simulate-install"):
@@ -170,17 +186,18 @@ class Center(W.QMainWindow):
             button.setChecked(i == index)
 
     def launch(self, program, *args):
-        ok, _ = C.QProcess.startDetached(program, list(args))
+        result = C.QProcess.startDetached(program, list(args))
+        ok = result[0] if isinstance(result, tuple) else result
         if not ok:
             W.QMessageBox.warning(self, "ARIA", "Impossibile avviare " + program)
 
     def terminal(self, argv):
-        self.launch("/usr/bin/konsole", "--hold", "-e", *argv)
+        self.launch("/usr/bin/konsole", "-e", *argv)
 
     def confirm_apt(self, operation, package=None):
         argv = apt_command(operation, package)
         msg = {"update": "Aggiornare l'elenco dei pacchetti?",
-               "upgrade": "Avviare l'aggiornamento dei pacchetti Debian? Vedrai il riepilogo nel terminale.",
+               "upgrade": "Avviare l'aggiornamento di tutti i pacchetti proposti da APT? Vedrai il riepilogo nel terminale.",
                "install": f"Installare {package}? Vedrai i pacchetti richiesti e dovrai confermare."}[operation]
         if live_mode():
             msg += "\n\nIn Live le modifiche sono temporanee e utilizzano memoria. Per conservarle usa il sistema installato."
@@ -228,11 +245,15 @@ class Center(W.QMainWindow):
         swap = m.get("SwapTotal", 0)
         self.swap_label.setText(f"Swap: {(swap - m.get('SwapFree', 0))/1048576:.2f} / {swap/1048576:.2f} GiB")
 
-    def run_read(self, argv, target, button=None):
+    def run_read(self, argv, target, button=None, preview=False):
         if button:
             button.setEnabled(False)
         target.setPlainText("Controllo in corso…")
         job = C.QProcess(self)
+        if preview:
+            env = C.QProcessEnvironment.systemEnvironment()
+            env.insert("LC_ALL", "C")
+            job.setProcessEnvironment(env)
         clock = C.QTimer(job)
         clock.setSingleShot(True)
         clock.timeout.connect(job.kill)
@@ -245,6 +266,8 @@ class Center(W.QMainWindow):
             completed[0] = True
             clock.stop()
             output = bytes(job.readAllStandardOutput()).decode("utf-8", "replace")
+            if preview and message is None:
+                output = upgrade_preview(output)
             target.setPlainText((message + "\n" if message else "") + (output or "Nessun risultato."))
             if button:
                 button.setEnabled(True)
@@ -290,12 +313,12 @@ class Center(W.QMainWindow):
         return page
 
     def updates(self):
-        page, l = self.page("ARIA Update", "Aggiornamenti dei pacchetti Debian e nuove immagini del sistema.")
-        l.addWidget(self.muted("Prima aggiorna l'indice, poi simula gli aggiornamenti. L'installazione procede nel terminale e richiede conferma."))
+        page, l = self.page("ARIA Update", "Pacchetti delle sorgenti APT configurate e nuove ISO.")
+        l.addWidget(self.muted("Aggiorna l’elenco e attendi la fine nel terminale. La simulazione usa l’indice locale. L'installazione procede nel terminale e richiede conferma."))
         l.addWidget(self.button("Aggiorna elenco pacchetti", lambda: self.confirm_apt("update")))
         self.update_result = W.QPlainTextEdit(readOnly=True)
         self.update_result.setMinimumHeight(190)
-        simulate_button = self.button("Controlla aggiornamenti (simulazione)", lambda: self.run_read(apt_command("simulate-upgrade"), self.update_result, simulate_button))
+        simulate_button = self.button("Controlla aggiornamenti (simulazione)", lambda: self.run_read(apt_command("simulate-upgrade"), self.update_result, simulate_button, preview=True))
         l.addWidget(simulate_button)
         l.addWidget(self.update_result, 1)
         l.addWidget(self.button("Installa aggiornamenti disponibili", lambda: self.confirm_apt("upgrade"), True))
@@ -344,6 +367,24 @@ class Center(W.QMainWindow):
         W.QMessageBox.information(self, "Rapporto salvato", name)
 
 def self_test(win, app):
+    from unittest.mock import patch
+    with patch.object(W.QMessageBox, "warning") as warning:
+        win.launch("/usr/bin/true")
+        warning.assert_not_called()
+        with patch.object(W.QMessageBox, "question", return_value=W.QMessageBox.Yes), \
+             patch.object(C.QProcess, "startDetached") as start:
+            for value in (True, (True, 123), False, (False, 0)):
+                start.return_value = value
+                win.confirm_apt("update")
+                start.assert_called_with("/usr/bin/konsole", ["-e", "/usr/bin/sudo", "--", "/usr/bin/apt-get", "update"])
+            assert warning.call_count == 2
+    sample = ("2 upgraded, 0 newly installed, 0 to remove and 1 not upgraded.\n"
+              "Inst bash [5.1] (5.2 Debian [amd64])\nInst aria-core [1] (2 ARIA [all])")
+    result = upgrade_preview(sample)
+    assert result.index("aria-core   1 → 2") < result.index("bash   5.1 → 5.2")
+    assert "Rinviati 1" in result and result.endswith(sample)
+    assert "non disponibile" in upgrade_preview("unexpected")
+    assert "Aggiornamenti 0" in upgrade_preview("0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.")
     assert win.stack.count() == 4
     for i in range(4):
         win.select(i)
