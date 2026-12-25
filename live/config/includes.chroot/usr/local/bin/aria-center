@@ -192,7 +192,7 @@ class Center(W.QMainWindow):
             W.QMessageBox.warning(self, "ARIA", "Impossibile avviare " + program)
 
     def terminal(self, argv):
-        self.launch("/usr/bin/konsole", "--hold", "-e", *argv)
+        self.launch("/usr/bin/konsole", "-e", *argv)
 
     def confirm_apt(self, operation, package=None):
         argv = apt_command(operation, package)
@@ -376,7 +376,7 @@ def self_test(win, app):
             for value in (True, (True, 123), False, (False, 0)):
                 start.return_value = value
                 win.confirm_apt("update")
-                start.assert_called_with("/usr/bin/konsole", ["--hold", "-e", "/usr/bin/sudo", "--", "/usr/bin/apt-get", "update"])
+                start.assert_called_with("/usr/bin/konsole", ["-e", "/usr/bin/sudo", "--", "/usr/bin/apt-get", "update"])
             assert warning.call_count == 2
     sample = ("2 upgraded, 0 newly installed, 0 to remove and 1 not upgraded.\n"
               "Inst bash [5.1] (5.2 Debian [amd64])\nInst aria-core [1] (2 ARIA [all])")
