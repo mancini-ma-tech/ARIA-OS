@@ -18,7 +18,7 @@
 |---|---|
 | Refresh package indices | `sudo apt-get update` |
 | Preview upgrades | `apt-get -s upgrade` |
-| Install selected upgrades after review | `sudo apt-get upgrade` |
+| Install all eligible upgrades after review | `sudo apt-get upgrade` |
 | Check ARIA releases | Open GitHub Releases |
 
 Refresh first, simulate, review package changes and ensure enough space, then authorize the upgrade. Keep a backup and do not interrupt dpkg. Live updates are temporary. If a package is held back, do not force removal or a distribution upgrade without understanding the change.

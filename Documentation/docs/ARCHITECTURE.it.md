@@ -20,7 +20,7 @@ La ISO Live è prodotta da `live-build` in `live/`, con liste pacchetti, hook, v
 | Modulo | Realtà |
 |---|---|
 | ARIA Live, Store, Center, Hardware, Update | Ambito Beta implementato |
-| ARIA Core | Primo pacchetto in genesis/updates; orchestrazione/IPC futuri non implementati |
+| ARIA Core | Primo pacchetto in main; orchestrazione/IPC futuri non implementati |
 | Glass | KDE Underground oggi; shell Qt/QML futura |
 | Intelligence | Assistenza locale/remota facoltativa pianificata, nessun runtime incluso |
 | Terminal | Konsole oggi; suggerimenti intelligenti pianificati |

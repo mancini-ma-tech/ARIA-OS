@@ -12,7 +12,7 @@
 
 ## English
 
-**Status:** local prototype reported; no production URL or production public key has been confirmed. Continue using the Debian sources in the Beta.
+**Status:** signed archive tested in CI. See [publication](APT-PUBLISH.md). Currently no production URL or production public key has been confirmed. Continue using the Debian sources in the Beta.
 
 ### Target architecture
 ```mermaid
@@ -38,7 +38,7 @@ APT verifies repository metadata, which binds package hashes. SHA256SUMS alone i
 
 ## Italiano
 
-**Stato:** prototipo locale dichiarato; nessun URL o chiave pubblica di produzione è stato confermato. Nella Beta continua a usare le sorgenti Debian.
+**Stato:** archivio firmato collaudato in CI. Vedi [pubblicazione](APT-PUBLISH.md). Al momento nessun URL o chiave pubblica di produzione è stato confermato. Nella Beta continua a usare le sorgenti Debian.
 
 ### Architettura obiettivo
 ```mermaid

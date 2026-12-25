@@ -19,7 +19,7 @@ ARIA OS is an experimental Debian 13 Trixie distribution by [Massimiliano Mancin
 Alpha and Beta reached the installed login screen in QEMU; the Beta checks Live desktop, applications, zram and offline account state. [Alpha test](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819) · [Beta test](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51746789945). A physical Chromebook Blooglet rev4 test and local APT Core upgrade were reported by the project; broader compatibility, Secure Boot, actual installed-session login and snapshot recovery still require validation.
 
 ## Native updates
-`genesis/updates` contains the first `aria-core` package (0.2.1-1) and development workflow. The remote signed APT repository and integrated ARIA version upgrades are planned, not installed features. ISO release publication is under correction. See [Core](Documentation/ARIA-CORE.md), [APT repository](Documentation/APT-REPOSITORY.md) and [release process](Documentation/RELEASE-PROCESS.md).
+`main` contains the first `aria-core` package (0.2.1-1) and development workflow. The remote signed APT repository and integrated ARIA version upgrades are planned, not installed features. ISO publication passed in build #43. See [Core](Documentation/ARIA-CORE.md), [APT repository](Documentation/APT-REPOSITORY.md) and [release process](Documentation/RELEASE-PROCESS.md).
 
 ## Start safely
 Use a verified ISO and SHA256SUMS from Releases when both are available, or a successful build/boot artifact. Try a disposable QEMU/OVMF VM or read-only Live USB before installation; back up important data.

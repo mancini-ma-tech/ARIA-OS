@@ -12,7 +12,11 @@
 
 </div>
 
-ARIA OS is an experimental Debian 13 distribution with Plasma/Wayland, Calamares and Beta desktop tools. Genesis Updates (0.3.0) is in development, not a stable release. The following guides are bilingual. ISO publication and the remote signed repository still have open validation tasks.
+ARIA OS is an experimental Debian 13 distribution with Plasma/Wayland, Calamares and Beta desktop tools. Genesis Updates (0.3.0) is in development, not a stable release. The following guides are bilingual. ISO publication passed in build #43. The public APT repository remains unconfirmed.
+
+### PDF · Genesis 0.2.0 Beta
+
+[Manuale completo / Full manual](PDF/ARIA-OS-Genesis.pdf) · [Manuale compatto / Short guide (IT)](PDF/ARIA-OS-Compatto.pdf) · [Pubblicazione APT / APT publishing](APT-PUBLISH.md)
 
 ### Getting started / Primi passi
 

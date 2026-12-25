@@ -14,7 +14,7 @@
 ![AMD64](https://img.shields.io/badge/Architecture-AMD64-302040?style=flat-square)
 ![Status](https://img.shields.io/badge/Development-Experimental-8B5CF6?style=flat-square)
 
-[Visione](#01--identity) · [Ecosistema](#02--ecosystem) · [Collaudo](#03--validation) · [Roadmap](#05--roadmap) · [Installazione](#06--get-started) · [English](README.en.md) · [Documentazione](Documentation/README.it.md)
+[Visione](#01--identity) · [Ecosistema](#02--ecosystem) · [Collaudo](#03--validation) · [Roadmap](#05--roadmap) · [Installazione](#06--get-started) · [English](README.en.md)
 
 <br>
 
@@ -25,6 +25,11 @@
 </div>
 
 ---
+
+## Manuali ufficiali in PDF · Genesis 0.2.0 Beta
+
+- [Manuale completo · italiano e inglese · 56 pagine](Documentation/PDF/ARIA-OS-Genesis.pdf)
+- [Manuale compatto · italiano · 20 pagine](Documentation/PDF/ARIA-OS-Compatto.pdf)
 
 ## 01 / Identity
 
@@ -77,7 +82,7 @@ Diagnostica hardware introdotta nella Beta.
 
 </div>
 
-La Beta ha superato i test di compilazione ISO, avvio UEFI, desktop Live, installazione Calamares, riavvio fino alla schermata di login dal disco virtuale e verifica offline dell'account installato. L’accesso interattivo alla sessione installata è una prova separata.
+La Beta ha superato i test di compilazione ISO, avvio UEFI, desktop Live, installazione Calamares, riavvio dal disco virtuale e verifica dell'account installato.
 
 ### Hardware Lab / 24.12.2026
 
@@ -118,11 +123,12 @@ flowchart LR
 
 - [x] Prototipo ARIA Core e repository APT locale firmato
 - [x] Aggiornamento locale senza reinstallazione
-- [x] Sorgenti e workflow di compilazione nel ramo di sviluppo
-- [ ] Collaudo CI e pubblicazione del repository firmato
+- [x] Sorgenti e workflow di compilazione su `main`
+- [x] Simulazione APT e controllo della firma in CI
+- [ ] Pubblicazione del repository firmato
 - [ ] Integrazione con ARIA Update e aggiornamenti di sistema
 
-[Segui Genesis Updates →](https://github.com/mancini-ma-tech/ARIA-OS/tree/genesis/updates)
+[Segui Genesis Updates →](Documentation/APT-REPOSITORY.md)
 
 ## 05 / Roadmap
 
@@ -137,13 +143,11 @@ flowchart LR
 
 **Visione futura:** Glass · Intelligence · Terminal · Connect · Bridge.
 
-## 06 / Documentation & Get started
+## 06 / Get started
 
 [**Centro documentazione bilingue**](Documentation/README.it.md) — [Installazione](Documentation/INSTALLATION.md) · [Live](Documentation/LIVE.md) · [Hardware](Documentation/HARDWARE.md) · [ARIA Update](Documentation/ARIA-UPDATE.md) · [Rilasci](Documentation/RELEASE-PROCESS.md) · [Risoluzione problemi](Documentation/TROUBLESHOOTING.md).
 
-La pubblicazione delle ISO è ancora in collaudo; il feed APT remoto non è ancora operativo.
-
-1. Scarica ISO e checksum dalle [Release ufficiali](https://github.com/mancini-ma-tech/ARIA-OS/releases), se disponibili, oppure dall’artefatto di un run con build e boot riusciti in [Actions](https://github.com/mancini-ma-tech/ARIA-OS/actions).
+1. Scarica una ISO disponibile nelle [Release ufficiali](https://github.com/mancini-ma-tech/ARIA-OS/releases).
 2. Verifica il checksum SHA256.
 3. Prepara una chiavetta USB avviabile.
 4. Prova la modalità Live prima di installare.
