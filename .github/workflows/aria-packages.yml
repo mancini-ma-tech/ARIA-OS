@@ -2,9 +2,9 @@ name: ARIA packages
 on:
   push:
     branches: [main, genesis/updates, updates/apt-validation]
-    paths: ['packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
+    paths: ['scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
   pull_request:
-    paths: ['packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
+    paths: ['scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
   workflow_dispatch:
 permissions:
   contents: read
