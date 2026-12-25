@@ -13,7 +13,11 @@ mkdir lists cache
 chmod 755 pkg/usr/bin/aria-core
 cp /var/lib/dpkg/status status
 # Synthetic packaging revision for the upgrade test only.
-sed -i 's/^Version: 0.2.1-1$/Version: 0.2.1-2/' pkg/DEBIAN/control
+version=$(dpkg-query -W -f='${Version}' aria-core)
+test "$version" = "$(awk '/^Version: / {print $2}' pkg/DEBIAN/control)"
+candidate="${version}+ci1"
+dpkg --compare-versions "$candidate" gt "$version"
+sed -i "s/^Version: .*/Version: $candidate/" pkg/DEBIAN/control
 dpkg-deb --root-owner-group -b pkg candidate.deb
 gpg --batch --passphrase '' --quick-generate-key 'ARIA CI <ci@example.invalid>' ed25519 sign 1d
 key=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr" {print $10; exit}')
@@ -32,12 +36,16 @@ Debug::NoLocking "true";
 EOF
 export APT_CONFIG="$work/apt.conf"
 /usr/bin/apt-get --error-on=any update
-/usr/bin/apt-get -s install aria-core | grep -F 'Inst aria-core [0.2.1-1] (0.2.1-2'
+/usr/bin/apt-get -s install aria-core | grep -F "Inst aria-core [$version] ($candidate "
 /usr/bin/apt-get download aria-core
-deb=aria-core_0.2.1-2_all.deb
+shopt -s nullglob
+downloads=(aria-core_*.deb)
+test "${#downloads[@]}" -eq 1
+deb=${downloads[0]}
+test "$(dpkg-deb -f "$deb" Version)" = "$candidate"
 cmp "$deb" candidate.deb
 dpkg-deb -x "$deb" extracted
-extracted/usr/bin/aria-core | grep -Fx 'Core: 0.2.1'
+extracted/usr/bin/aria-core | grep -Fx "Core: ${version%-*}"
 sed -i 's/Origin: ARIA OS/Origin: Invalid/' repo/InRelease
 rm -rf lists
 mkdir lists
