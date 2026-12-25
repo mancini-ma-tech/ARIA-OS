@@ -186,7 +186,8 @@ class Center(W.QMainWindow):
             button.setChecked(i == index)
 
     def launch(self, program, *args):
-        ok, _ = C.QProcess.startDetached(program, list(args))
+        result = C.QProcess.startDetached(program, list(args))
+        ok = result[0] if isinstance(result, tuple) else result
         if not ok:
             W.QMessageBox.warning(self, "ARIA", "Impossibile avviare " + program)
 
@@ -366,6 +367,17 @@ class Center(W.QMainWindow):
         W.QMessageBox.information(self, "Rapporto salvato", name)
 
 def self_test(win, app):
+    from unittest.mock import patch
+    with patch.object(W.QMessageBox, "warning") as warning:
+        win.launch("/usr/bin/true")
+        warning.assert_not_called()
+        with patch.object(W.QMessageBox, "question", return_value=W.QMessageBox.Yes), \
+             patch.object(C.QProcess, "startDetached") as start:
+            for value in (True, (True, 123), False, (False, 0)):
+                start.return_value = value
+                win.confirm_apt("update")
+                start.assert_called_with("/usr/bin/konsole", ["--hold", "-e", "/usr/bin/sudo", "--", "/usr/bin/apt-get", "update"])
+            assert warning.call_count == 2
     sample = ("2 upgraded, 0 newly installed, 0 to remove and 1 not upgraded.\n"
               "Inst bash [5.1] (5.2 Debian [amd64])\nInst aria-core [1] (2 ARIA [all])")
     result = upgrade_preview(sample)
