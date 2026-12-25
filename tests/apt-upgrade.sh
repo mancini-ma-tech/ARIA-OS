@@ -10,10 +10,7 @@ cp -R packages/aria-core "$work/pkg"
 cd "$work"
 mkdir repo lists cache
 chmod 755 pkg/usr/bin/aria-core
-dpkg-deb --root-owner-group -b pkg old.deb
-dpkg-deb -f old.deb > status
-echo 'Status: install ok installed' >> status
-echo >> status
+cp /var/lib/dpkg/status status
 # Synthetic packaging revision for the upgrade test only.
 sed -i 's/^Version: 0.2.1-1$/Version: 0.2.1-2/' pkg/DEBIAN/control
 dpkg-deb --root-owner-group -b pkg repo/aria-core.deb
@@ -43,6 +40,7 @@ Debug::NoLocking "true";
 EOF
 export APT_CONFIG="$work/apt.conf"
 /usr/bin/apt-get --error-on=any update
+/usr/bin/apt-get -s install aria-core | grep -F 'Inst aria-core [0.2.1-1] (0.2.1-2'
 /usr/bin/apt-get download aria-core
 deb=aria-core_0.2.1-2_all.deb
 cmp "$deb" repo/aria-core.deb
