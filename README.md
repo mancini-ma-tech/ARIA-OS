@@ -26,6 +26,11 @@
 
 ---
 
+## Manuali ufficiali in PDF · Genesis 0.2.0 Beta
+
+- [Manuale completo · italiano e inglese · 56 pagine](Documentation/PDF/ARIA-OS-Genesis.pdf)
+- [Manuale compatto · italiano · 20 pagine](Documentation/PDF/ARIA-OS-Compatto.pdf)
+
 ## 01 / Identity
 
 **ARIA OS — Project Genesis** è una distribuzione GNU/Linux basata su Debian 13 Trixie, ideata e sviluppata da [Massimiliano Mancini](https://github.com/mancini-ma-tech).

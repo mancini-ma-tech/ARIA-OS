@@ -13,6 +13,11 @@
 
 </div>
 
+## Official PDF manuals · Genesis 0.2.0 Beta
+
+- [Full manual · Italian and English · 56 pages](PDF/ARIA-OS-Genesis.pdf)
+- [Compact manual · Italian · 20 pages](PDF/ARIA-OS-Compatto.pdf)
+
 ## Overview
 ARIA OS is a proposed Linux-based desktop operating system with a custom graphical shell, integrated AI and compatibility tools. Its goal is to combine a responsive desktop with a coherent, privacy-conscious user experience.
 
