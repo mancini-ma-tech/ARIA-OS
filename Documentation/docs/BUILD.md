@@ -1,23 +1,24 @@
-[English](./BUILD.md) | [Italiano](./BUILD.it.md)
+[English](BUILD.md) · [Italiano](BUILD.it.md)
 
-# Build plan
+# Build guide
 
-**Status:** build configuration not implemented or tested. The commands below prepare a proposed Debian development environment, not an ARIA OS ISO.
+## Prerequisites
+Use an isolated Debian x86-64 development VM or disposable CI runner with enough disk space. The build downloads many packages and uses elevated privileges; do not run the privileged workflow on a production host. The 4 GiB VM in CI is the **boot test**, not a minimum build specification.
 
-## Host
-Use a Debian stable x86-64 VM (recommended on Windows) or a compatible Debian host. Suggested VM resources: 4 CPU threads, 8 GB RAM and 40 GB free disk, adjusted to available hardware. Take a snapshot before experimenting.
+Clone the repository, inspect the branch and hooks, then on a disposable Debian Trixie environment install build dependencies:
 
 ```bash
-sudo apt update
-sudo apt install git live-build xorriso qemu-system-x86
+sudo apt-get update
+sudo apt-get install -y git sudo live-build debootstrap xorriso squashfs-tools ca-certificates
+bash scripts/preflight.sh
 ```
 
-## Future build pipeline
-1. Pin Debian release and package inputs.
-2. Add live-build configuration under `live/` and review hooks.
-3. Build in an isolated Linux environment with appropriate privileges.
-4. Boot the generated ISO in QEMU and test a graphical session.
-5. Generate SHA-256 checksums and publish test results.
-6. Copy the ISO to an existing Ventoy drive and test boot on physical hardware.
+The CI marks `live/auto/config` and hooks executable before running `bash scripts/build.sh` in a privileged Debian Trixie container. Replicate those steps only in an isolated environment; see [workflow](../../.github/workflows/build-iso.yml). Run `bash scripts/build.sh` from the repository root after preparing permissions. It calls `lb config` and `lb build`, and moves the ISO to `dist/ARIA-OS-Genesis-amd64.iso`.
 
-Do not repartition or format the host disk. Ventoy installation itself can erase the selected USB drive; back it up first. Secure Boot and hardware compatibility require testing. Do not claim Ventoy support until validated.
+```bash
+cd dist
+sha256sum ARIA-OS-Genesis-amd64.iso > SHA256SUMS
+sha256sum -c SHA256SUMS
+```
+
+Building is not validation; follow [Testing](../TESTING.md). Local builds can differ because package repositories and runner images change. Never claim byte-for-byte reproducibility without pinned inputs and comparison. See [release process](../RELEASE-PROCESS.md).

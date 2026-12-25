@@ -1,5 +1,3 @@
-# Decisione sulla licenza in sospeso
+# Nota sulla licenza
 
-Questo file non concede una licenza open source per il progetto. Il responsabile deve scegliere e pubblicare una licenza prima di accettare contributi di codice esterni o distribuire il codice come open source. I componenti di terze parti restano soggetti alle rispettive licenze.
-
-Candidata per il codice originale: Apache-2.0, previa approvazione e verifica di compatibilità.
+Per i materiali originali ARIA OS consulta la [licenza principale](../LICENSE). Questa nota non crea, sostituisce o modifica alcuna concessione di licenza. I componenti di terze parti mantengono le rispettive licenze.

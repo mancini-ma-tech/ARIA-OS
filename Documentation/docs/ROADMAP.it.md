@@ -1,16 +1,14 @@
-[English](./ROADMAP.md) | [Italiano](./ROADMAP.it.md)
+[English](ROADMAP.md) · [Italiano](ROADMAP.it.md)
 
 # Roadmap
-Tutti i traguardi sono pianificati, senza date vincolanti.
 
-| Traguardo | Risultato | Criteri di completamento |
+| Versione | Stato | Criteri/ambito |
 |---|---|---|
-| M0 | Repository e decisioni | Licenza, architettura e ambiente di build approvati |
-| M1 | Base live | ISO compilata e avviata in VM; nessuna scrittura automatica su disco |
-| M2 | Verifica hardware | Avvio Ventoy e USB diretta testati su hardware documentato |
-| M3 | Prototipo Glass | Sessione avviata, launcher funzionante, logout funzionante |
-| M4 | Prototipo Core e IA | IPC funzionante, IA facoltativa, consenso per eseguire comandi |
-| M5 | Anteprima Genesis | Test, problemi noti, checksum e note di release documentati |
-| Successivi | Bridge, Connect, Store | Test separati di compatibilità e sicurezza |
+| 0.1.0 Genesis Alpha | Convalidata in VM | Debian Live, Calamares, UEFI, schermata di login installata |
+| 0.2.0 Genesis Beta | Convalidata in VM; primo risultato fisico dichiarato | Strumenti desktop, zram, Chromium; pubblicazione reale ancora in verifica |
+| 0.3.0 Genesis Updates | In sviluppo | Core nativo, feed APT remoto firmato, Update Manager con consenso, rollback provato |
+| 0.4.0 Ecosystem | Pianificata | Ampliare Store, terminale e strumenti hardware con evidenze |
+| 0.9.0 RC | Pianificata | Prove più ampie di dispositivi e installazione, politica update/ripristino |
+| 1.0.0 Stable | Obiettivo | Politica di supporto definita, distribuzione firmata affidabile, ambito convalidato |
 
-Genesis è un’anteprima per sviluppatori, non una release pronta per la produzione. Le date dipendono dalla validazione.
+Nessuna data vincolante. Non descrivere funzionalità pianificate come distribuite. [Rilasci](../RELEASE-PROCESS.md) · [Test](../TESTING.md) · [Repository APT](../APT-REPOSITORY.md).

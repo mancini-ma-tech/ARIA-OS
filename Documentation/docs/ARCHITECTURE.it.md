@@ -1,29 +1,29 @@
-[English](./ARCHITECTURE.md) | [Italiano](./ARCHITECTURE.it.md)
+[English](ARCHITECTURE.md) · [Italiano](ARCHITECTURE.it.md)
 
 # Architettura
 
+## Genesis Beta reale
 ```mermaid
 flowchart TD
-  UI[ARIA Glass / Terminal / Store] --> CORE[ARIA Core]
-  UI --> AI[ARIA Intelligence]
-  CORE --> OS[Debian userspace / systemd / D-Bus]
-  AI --> OS
-  BR[ARIA Bridge / Wine] --> OS
-  CO[ARIA Connect] --> OS
-  OS --> K[Kernel Linux]
+  U[Utente / Plasma Wayland] --> C[ARIA Center PyQt5]
+  C --> A[APT tramite Konsole e sudo]
+  C --> H[Diagnostica in sola lettura]
+  U --> I[Installer Calamares]
+  A --> D[Debian 13 userspace e systemd]
+  H --> D
+  I --> D
+  D --> K[Kernel Linux]
 ```
+La ISO Live è prodotta da `live-build` in `live/`, con liste pacchetti, hook, valori KDE e branding; Calamares installa sulla destinazione selezionata. ARIA Center è un'app PyQt5, non un demone privilegiato. APT usa repository Debian configurati e autorizzazione.
 
-## Confini proposti
-- Core: servizi della sessione utente in Rust, IPC tipizzato tramite D-Bus; operazioni privilegiate delegate ai servizi esistenti con autorizzazione.
-- Glass: shell Qt 6/QML, inizialmente ospitata da un compositor Wayland esistente; un compositor proprio sarà valutato in seguito.
-- Intelligence: servizio Python, backend del modello facoltativo, consenso esplicito per richieste di rete; nessuna esecuzione shell predefinita.
-- Terminal: motore di terminale esistente inizialmente; suggerimenti soggetti a revisione e conferma.
-- Bridge: Wine con prefissi isolati; nessuna promessa di compatibilità universale Windows.
-- Connect: associazione autenticata in rete locale, inizialmente Android; nessun root richiesto per le funzioni base previste.
-- Store: frontend per i sistemi di pacchetti supportati, preservando firme e autorizzazioni.
-- Live: configurazione Debian live-build, input riproducibili e checksum delle release.
+## Moduli in sviluppo e proposti
+| Modulo | Realtà |
+|---|---|
+| ARIA Live, Store, Center, Hardware, Update | Ambito Beta implementato |
+| ARIA Core | Primo pacchetto in main; orchestrazione/IPC futuri non implementati |
+| Glass | KDE Underground oggi; shell Qt/QML futura |
+| Intelligence | Assistenza locale/remota facoltativa pianificata, nessun runtime incluso |
+| Terminal | Konsole oggi; suggerimenti intelligenti pianificati |
+| Bridge, Connect | Compatibilità e integrazione Android pianificate |
 
-## Ambito iniziale
-x86-64, test UEFI e BIOS legacy ove supportati. Riutilizzare driver del kernel e servizi esistenti. Nessun kernel personalizzato, installer, OS mobile o compatibilità universale nel primo traguardo.
-
-Tutte le interfacce sono proposte. Definire contratti IPC versionati prima dell’implementazione.
+IPC e confini dei privilegi futuri vanno progettati e versionati prima dell'implementazione. IA remota e comandi shell richiedono approvazione esplicita. Vedi [Core](../ARIA-CORE.md), [Desktop](../DESKTOP.md), [repository APT](../APT-REPOSITORY.md).

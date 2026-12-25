@@ -1,5 +1,7 @@
-[English](./README.md) | [Italiano](./README.it.md)
+[English](README.md) · [Italiano](README.it.md)
 
 # ARIA Terminal
 
-Riservato alla futura implementazione. Consulta [architettura](../docs/ARCHITECTURE.it.md).
+Konsole Underground è disponibile; Ghostty e suggerimenti intelligenti sono lavoro futuro. Vedi [Terminal](../TERMINAL.md).
+
+[Indice documentazione](../README.it.md).

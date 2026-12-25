@@ -123,11 +123,12 @@ flowchart LR
 
 - [x] Prototipo ARIA Core e repository APT locale firmato
 - [x] Aggiornamento locale senza reinstallazione
-- [x] Sorgenti e workflow di compilazione nel ramo di sviluppo
-- [ ] Collaudo CI e pubblicazione del repository firmato
+- [x] Sorgenti e workflow di compilazione su `main`
+- [x] Simulazione APT e controllo della firma in CI
+- [ ] Pubblicazione del repository firmato
 - [ ] Integrazione con ARIA Update e aggiornamenti di sistema
 
-[Segui Genesis Updates →](https://github.com/mancini-ma-tech/ARIA-OS/tree/genesis/updates)
+[Segui Genesis Updates →](Documentation/APT-REPOSITORY.md)
 
 ## 05 / Roadmap
 
@@ -143,6 +144,8 @@ flowchart LR
 **Visione futura:** Glass · Intelligence · Terminal · Connect · Bridge.
 
 ## 06 / Get started
+
+[**Centro documentazione bilingue**](Documentation/README.it.md) — [Installazione](Documentation/INSTALLATION.md) · [Live](Documentation/LIVE.md) · [Hardware](Documentation/HARDWARE.md) · [ARIA Update](Documentation/ARIA-UPDATE.md) · [Rilasci](Documentation/RELEASE-PROCESS.md) · [Risoluzione problemi](Documentation/TROUBLESHOOTING.md).
 
 1. Scarica una ISO disponibile nelle [Release ufficiali](https://github.com/mancini-ma-tech/ARIA-OS/releases).
 2. Verifica il checksum SHA256.

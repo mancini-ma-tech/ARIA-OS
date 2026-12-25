@@ -1,5 +1,7 @@
-[English](./README.md) | [Italiano](./README.it.md)
+[English](README.md) · [Italiano](README.it.md)
 
 # ARIA Store
 
-Reserved for future implementation. See [architecture](../docs/ARCHITECTURE.md).
+The Beta includes a curated APT catalog in ARIA Center. A separate native marketplace and Flatpak integration remain planned. See [Store](../ARIA-STORE.md).
+
+[Documentation index](../README.md).

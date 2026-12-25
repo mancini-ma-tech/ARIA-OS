@@ -2,13 +2,13 @@
 
 ## Download e verifica
 
-Apri [Releases](https://github.com/mancini-ma-tech/ARIA-OS/releases) e scegli una prerelease Beta. Scarica la ISO e SHA256SUMS nella stessa cartella. Verifica prima di flashare.
+Apri [Releases](https://github.com/mancini-ma-tech/ARIA-OS/releases) e scegli una prerelease Beta se ISO e SHA256SUMS sono disponibili. Altrimenti usa l’artefatto di un run con build e boot riusciti in [Actions](https://github.com/mancini-ma-tech/ARIA-OS/actions). Verifica prima di flashare. La pubblicazione delle ISO è ancora in collaudo; vedi [processo di rilascio](RELEASE-PROCESS.md).
 
 ```bash
 sha256sum -c SHA256SUMS
 ```
 
-Le prerelease vengono pubblicate da main solo dopo verifica SHA256, avvio UEFI in QEMU con 4 GiB di RAM, test del desktop e dei programmi, installazione Calamares su un disco virtuale vuoto, login senza ISO e verifica degli account. Ogni tag Beta contiene il numero della build e punta al commit provato. Le build in rami di sviluppo conservano artefatti temporanei.
+Le prerelease vengono pubblicate da main solo dopo verifica SHA256, avvio UEFI in QEMU con 4 GiB di RAM, test del desktop e dei programmi, installazione Calamares su un disco virtuale vuoto, schermata di login senza ISO e verifica degli account. Ogni tag Beta contiene il numero della build e punta al commit provato. Le build in rami di sviluppo conservano artefatti temporanei.
 
 ## Applicazioni
 
@@ -28,8 +28,10 @@ Le operazioni APT richiedono rete, spazio e conferma. In Live le modifiche sono 
 4. Verifica Chromium con la pagina locale e un sito HTTPS. Apri ARIA Center e annota RAM e swap a riposo e con le app aperte.
 5. Esporta il rapporto Markdown su un supporto esterno, rimuovi eventuali dati personali e allegalo a una segnalazione.
 
-Le prove fisiche, Secure Boot, l'uso prolungato e il funzionamento di tutti i dispositivi restano da verificare. Non installare su un disco contenente dati importanti prima di aver fatto un backup.
+Il progetto riporta un primo test fisico su Blooglet rev4; non è una certificazione generale. Secure Boot, uso prolungato, accesso completo alla sessione e vari dispositivi restano da verificare. Non installare su un disco contenente dati importanti prima di aver fatto un backup.
 
 | Modello e firmware | ISO e metodo | Prova | Risultato osservato | Problema |
 | --- | --- | --- | --- | --- |
 | Da compilare | | | | |
+
+[Guide bilingui](README.it.md) · [Installation](INSTALLATION.md) · [Hardware](HARDWARE.md)
