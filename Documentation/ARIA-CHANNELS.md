@@ -25,3 +25,9 @@ bash tests/apt-channels.sh
 Ogni directory deve essere nuova. Con tre argomenti resta il formato precedente. Nessuna pubblicazione o modifica alle sorgenti APT del PC.
 
 Each channel directory must be new. Three arguments preserve the original archive format. This does not publish archives or change client APT sources.
+
+## ARIA Center
+
+In **Aggiornamenti → ARIA Channels**, scegli Stable, Beta o Nightly e premi **Salva preferenza**. Il profilo memorizza la scelta. Nessuna sorgente APT viene modificata e il canale non viene attivato automaticamente.
+
+Under **Aggiornamenti → ARIA Channels**, choose Stable, Beta or Nightly and click **Salva preferenza**. Your profile remembers the choice. This does not change APT sources or automatically activate the channel.

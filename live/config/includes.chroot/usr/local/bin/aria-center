@@ -312,8 +312,59 @@ class Center(W.QMainWindow):
         self.store_result.setPlainText("Seleziona un'app e controlla la versione oppure simula l'installazione.")
         return page
 
+    def channel_panel(self):
+        channels = {
+            "Stable": "Versioni stabili per l’uso quotidiano.",
+            "Beta": "Anteprime da provare. Sono possibili regressioni.",
+            "Nightly": "Build sperimentali. Possono impedire l’avvio del sistema.",
+        }
+        panel = W.QGroupBox("ARIA Channels · Anteprima")
+        layout = W.QVBoxLayout(panel)
+        row = W.QHBoxLayout()
+        choice = self.channel_choice = W.QComboBox()
+        choice.setAccessibleName("Canale ARIA preferito")
+        choice.addItems(list(channels))
+        settings = C.QSettings("ARIA", "Center")
+        saved = settings.value("updates/channel", "")
+        choice.setCurrentIndex(choice.findText(saved) if isinstance(saved, str) else -1)
+        choice.setPlaceholderText("Scegli un canale")
+        detail = self.muted("")
+        status = self.channel_status = self.muted("")
+
+        def refresh():
+            name = choice.currentText()
+            detail.setText(channels.get(name, "Nessuna preferenza salvata."))
+            status.setText("Preferenza salvata" if name and name == saved else
+                           "Scelta da salvare" if name else "")
+            save.setEnabled(bool(name) and name != saved)
+
+        def persist():
+            nonlocal saved
+            name = choice.currentText()
+            if name not in channels:
+                return
+            settings.setValue("updates/channel", name)
+            settings.sync()
+            if settings.status() != C.QSettings.NoError:
+                status.setText("Impossibile salvare la preferenza.")
+                return
+            saved = name
+            refresh()
+
+        save = self.channel_save = self.button("Salva preferenza", persist, True)
+        choice.currentTextChanged.connect(refresh)
+        refresh()
+        row.addWidget(choice, 1)
+        row.addWidget(save)
+        layout.addLayout(row)
+        layout.addWidget(detail)
+        layout.addWidget(status)
+        layout.addWidget(self.muted("La scelta vale solo per il tuo profilo. I canali non sono ancora attivi. APT continua a usare le sorgenti configurate."))
+        return panel
+
     def updates(self):
         page, l = self.page("ARIA Update", "Pacchetti delle sorgenti APT configurate e nuove ISO.")
+        l.addWidget(self.channel_panel())
         l.addWidget(self.muted("Aggiorna l’elenco e attendi la fine nel terminale. La simulazione usa l’indice locale. L'installazione procede nel terminale e richiede conferma."))
         l.addWidget(self.button("Aggiorna elenco pacchetti", lambda: self.confirm_apt("update")))
         self.update_result = W.QPlainTextEdit(readOnly=True)
@@ -368,6 +419,16 @@ class Center(W.QMainWindow):
 
 def self_test(win, app):
     from unittest.mock import patch
+    with patch.object(C.QProcess, "startDetached") as launch:
+        for name in ("Stable", "Beta", "Nightly"):
+            win.channel_choice.setCurrentText(name)
+            assert win.channel_save.isEnabled()
+            win.channel_save.click()
+            assert win.channel_status.text() == "Preferenza salvata"
+            assert not win.channel_save.isEnabled()
+        panel = win.channel_panel()
+        assert win.channel_choice.currentText() == "Nightly"
+        launch.assert_not_called()
     with patch.object(W.QMessageBox, "warning") as warning:
         win.launch("/usr/bin/true")
         warning.assert_not_called()
@@ -412,6 +473,11 @@ def main():
     parser.add_argument("--page", choices=("control", "store", "update", "hardware"), default="control")
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
+    if args.self_test:
+        import tempfile
+        sandbox = tempfile.TemporaryDirectory()
+        os.environ["XDG_CONFIG_HOME"] = sandbox.name
+        os.environ["XDG_CONFIG_DIRS"] = sandbox.name
     app = W.QApplication([sys.argv[0]])
     app.setApplicationName("ARIA Center")
     app.setStyle("Fusion")
