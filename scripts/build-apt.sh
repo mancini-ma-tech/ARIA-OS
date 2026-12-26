@@ -7,6 +7,11 @@ export LC_ALL=C
 deb=$1
 dest=$2
 key=$3
+channel=${4-}
+if (( $# != 3 )); then
+  [[ $# == 4 && $channel =~ ^(stable|beta|nightly)$ ]] || exit 2
+  dest="$dest/$channel"
+fi
 [[ $key =~ ^[0-9A-F]{40}$ ]]
 [[ $(dpkg-deb -f "$deb" Package) == aria-core ]]
 [[ $(dpkg-deb -f "$deb" Architecture) == all ]]
@@ -18,6 +23,10 @@ grep -qx 'Package: aria-core' Packages
 gzip -n -9c Packages > Packages.gz
 {
   echo 'Origin: ARIA OS'
+  if [[ -n $channel ]]; then
+    echo "Label: ARIA OS $channel"
+    echo "Codename: aria-$channel"
+  fi
   echo "Date: $(date -Ru)"
   echo 'SHA256:'
   for file in Packages Packages.gz; do
