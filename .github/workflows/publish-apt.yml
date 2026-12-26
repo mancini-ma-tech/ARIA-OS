@@ -3,14 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type REPLACE-PAGES to replace the entire project Pages site
+        description: Type PUBLISH-APT to deploy Genesis Control and the signed archive
         required: true
 permissions:
   contents: read
 concurrency: aria-apt-pages
 jobs:
   sign:
-    if: github.ref == 'refs/heads/main' && inputs.confirm == 'REPLACE-PAGES'
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'PUBLISH-APT'
     runs-on: ubuntu-latest
     environment: apt-signing
     steps:
@@ -35,11 +35,42 @@ jobs:
           actual=$(gpg --list-secret-keys --with-colons | awk -F: '$1=="fpr" {print $10; exit}')
           test -n "$actual" && test "$actual" = "$FINGERPRINT"
           bash scripts/build-apt.sh core.deb site/apt "$actual"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-apt
+          path: site/apt/
+          if-no-files-found: error
+          retention-days: 1
+  assemble:
+    needs: sign
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          persist-credentials: false
+          path: dashboard
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-apt
+          path: site/apt
+      - name: Assemble Genesis Control and APT without running dashboard code
+        run: |
+          set -euo pipefail
+          for file in index.html favicon.svg assets/app.css assets/app.js; do
+            test -s "dashboard/$file"
+            test ! -L "dashboard/$file"
+            test ! -L dashboard/assets
+            install -Dm644 "dashboard/$file" "site/$file"
+          done
+          test -s site/apt/InRelease
+          test -s site/apt/Packages.gz
+          test -s site/apt/aria-archive-keyring.gpg
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
   deploy:
-    needs: sign
+    needs: assemble
     runs-on: ubuntu-latest
     permissions:
       pages: write
