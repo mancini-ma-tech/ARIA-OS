@@ -1,16 +1,22 @@
 name: Publish ARIA APT
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-apt.yml']
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type PUBLISH-APT to deploy Genesis Control and the signed archive
+        description: VERIFY-APT tests signing only. PUBLISH-APT replaces the site with Genesis Control and APT.
         required: true
 permissions:
   contents: read
 concurrency: aria-apt-pages
 jobs:
   sign:
-    if: github.ref == 'refs/heads/main' && inputs.confirm == 'PUBLISH-APT'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'workflow_dispatch' && (inputs.confirm == 'PUBLISH-APT' || inputs.confirm == 'VERIFY-APT')) ||
+       (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Merge #11 [verify-apt]')))
     runs-on: ubuntu-latest
     environment: apt-signing
     steps:
@@ -20,28 +26,39 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y dpkg-dev gnupg
+          chmod 755 packages/aria-core/usr/bin/aria-core
           dpkg-deb --root-owner-group -b packages/aria-core core.deb
           mkdir site
       - name: Sign with dedicated archive key
         env:
+          ARIA_APT_PASSPHRASE: ${{ secrets.ARIA_APT_PASSPHRASE }}
           PRIVATE_KEY: ${{ secrets.ARIA_APT_PRIVATE_KEY }}
           FINGERPRINT: ${{ vars.ARIA_APT_FINGERPRINT }}
         run: |
           set -euo pipefail
           export GNUPGHOME=$(mktemp -d)
           trap 'gpgconf --kill gpg-agent || true; rm -rf "$GNUPGHOME"' EXIT
-          printf '%s' "$PRIVATE_KEY" | gpg --batch --import
+          printf '%s' "$PRIVATE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3<<<"$ARIA_APT_PASSPHRASE"
           unset PRIVATE_KEY
           actual=$(gpg --list-secret-keys --with-colons | awk -F: '$1=="fpr" {print $10; exit}')
-          test -n "$actual" && test "$actual" = "$FINGERPRINT"
+          test -n "$actual"
+          test "$actual" = "$FINGERPRINT"
           bash scripts/build-apt.sh core.deb site/apt "$actual"
+      - name: Confirm signing subkey and package permissions
+        run: |
+          set -euo pipefail
+          gpgv --keyring "$PWD/site/apt/aria-archive-keyring.gpg" --status-fd 1 site/apt/InRelease | grep -F '[GNUPG:] VALIDSIG C1735AAE0B3ECED347B662797941EB0DAC534E88 '
+          dpkg-deb -x core.deb extracted
+          test -x extracted/usr/bin/aria-core
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'PUBLISH-APT'
         with:
           name: signed-apt
           path: site/apt/
           if-no-files-found: error
           retention-days: 1
   assemble:
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm == 'PUBLISH-APT'
     needs: sign
     runs-on: ubuntu-latest
     steps:
