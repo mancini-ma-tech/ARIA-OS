@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build a flat, signed APT archive in a new directory.
 set -euo pipefail
+pass=${ARIA_APT_PASSPHRASE:?Missing signing passphrase}
+unset ARIA_APT_PASSPHRASE
 export LC_ALL=C
 deb=$1
 dest=$2
@@ -23,7 +25,10 @@ gzip -n -9c Packages > Packages.gz
   done
 } > Release
 gpg --batch --export "$key" > aria-archive-keyring.gpg
-gpg --batch -u "$key" --clearsign -o InRelease Release
-gpg --batch -u "$key" --armor --detach-sign -o Release.gpg Release
+sign() {
+  printf '%s\n' "$pass" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 -u "$key" "$@"
+}
+sign --clearsign -o InRelease Release
+sign --armor --detach-sign -o Release.gpg Release
 gpg --batch --no-default-keyring --keyring "$PWD/aria-archive-keyring.gpg" --verify InRelease
 gpg --batch --no-default-keyring --keyring "$PWD/aria-archive-keyring.gpg" --verify Release.gpg Release

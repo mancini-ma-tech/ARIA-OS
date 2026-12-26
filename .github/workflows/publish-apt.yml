@@ -24,16 +24,18 @@ jobs:
           mkdir site
       - name: Sign with dedicated archive key
         env:
+          ARIA_APT_PASSPHRASE: ${{ secrets.ARIA_APT_PASSPHRASE }}
           PRIVATE_KEY: ${{ secrets.ARIA_APT_PRIVATE_KEY }}
           FINGERPRINT: ${{ vars.ARIA_APT_FINGERPRINT }}
         run: |
           set -euo pipefail
           export GNUPGHOME=$(mktemp -d)
           trap 'gpgconf --kill gpg-agent || true; rm -rf "$GNUPGHOME"' EXIT
-          printf '%s' "$PRIVATE_KEY" | gpg --batch --import
+          printf '%s' "$PRIVATE_KEY" | gpg --batch --pinentry-mode loopback --passphrase-fd 3 --import 3<<<"$ARIA_APT_PASSPHRASE"
           unset PRIVATE_KEY
           actual=$(gpg --list-secret-keys --with-colons | awk -F: '$1=="fpr" {print $10; exit}')
-          test -n "$actual" && test "$actual" = "$FINGERPRINT"
+          test -n "$actual"
+          test "$actual" = "$FINGERPRINT"
           bash scripts/build-apt.sh core.deb site/apt "$actual"
       - uses: actions/upload-artifact@v4
         with:

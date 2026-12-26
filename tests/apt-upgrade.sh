@@ -19,8 +19,24 @@ candidate="${version}+ci1"
 dpkg --compare-versions "$candidate" gt "$version"
 sed -i "s/^Version: .*/Version: $candidate/" pkg/DEBIAN/control
 dpkg-deb --root-owner-group -b pkg candidate.deb
-gpg --batch --passphrase '' --quick-generate-key 'ARIA CI <ci@example.invalid>' ed25519 sign 1d
+export ARIA_APT_PASSPHRASE="temporary-test-$RANDOM-$RANDOM"
+gpg_ci() {
+  gpg --batch --pinentry-mode loopback --passphrase-fd 3 "$@" 3<<<"$ARIA_APT_PASSPHRASE"
+}
+gpg_ci --quick-generate-key 'ARIA CI <ci@example.invalid>' ed25519 cert 1d
 key=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr" {print $10; exit}')
+gpg_ci --quick-add-key "$key" ed25519 sign 1d
+gpg_ci --armor --export-secret-subkeys "$key" > test-subkey.asc
+gpgconf --kill gpg-agent
+export GNUPGHOME="$work/isolated"
+mkdir -m 700 "$GNUPGHOME"
+gpg_ci --import < test-subkey.asc
+gpgconf --kill gpg-agent
+if ARIA_APT_PASSPHRASE=wrong bash "$builder" candidate.deb rejected "$key"; then
+  echo "Unexpected signing success with wrong password" >&2
+  exit 1
+fi
+gpgconf --kill gpg-agent
 bash "$builder" candidate.deb repo "$key"
 cp repo/aria-archive-keyring.gpg key.gpg
 echo "deb [signed-by=$work/key.gpg] file:$work/repo ./" > test.list
