@@ -1,0 +1,11 @@
+Package: aria-core
+Version: 0.2.1-1
+Section: utils
+Priority: optional
+Architecture: all
+Maintainer: ARIA OS Project
+Depends: bash, coreutils, procps, hostname
+Homepage: https://github.com/mancini-ma-tech/ARIA-OS
+Description: ARIA OS Genesis core utilities
+ Core system identification utilities for ARIA OS.
+

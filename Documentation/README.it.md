@@ -1,43 +1,60 @@
-[English](./README.md) | [Italiano](./README.it.md)
-
 <div align="center">
 
-# ARIA OS
-### Sistema operativo ibrido intelligente
+# ARIA OS / GENESIS
 
-**Linux alla base. Intelligenza nell’interfaccia.**
+**UNDERGROUND · DOCUMENTATION**
 
-![Stato](https://img.shields.io/badge/stato-progettazione-8957e5)
-![Versione](https://img.shields.io/badge/obiettivo-0.1.0%20Genesis-8957e5)
-![Piattaforma](https://img.shields.io/badge/piattaforma-Linux-222222)
+![Debian 13](https://img.shields.io/badge/Debian-13_Trixie-8B5CF6?style=flat-square) ![Beta](https://img.shields.io/badge/Genesis-0.2.0_Beta-302040?style=flat-square)
+
+[English](README.md) · [Italiano](README.it.md) · [Project](../README.md)
+
+![Underground desktop](underground.png)
 
 </div>
 
-## Panoramica
-ARIA OS è un progetto di sistema operativo desktop basato su Linux, con shell grafica personalizzata, IA integrata e strumenti di compatibilità. L’obiettivo è un desktop reattivo, coerente e rispettoso della privacy.
+ARIA OS è una distribuzione sperimentale Debian 13 con Plasma/Wayland, Calamares e strumenti ARIA in Beta. Genesis Updates (0.3.0) è in sviluppo; non è una release stabile. Le guide seguenti sono bilingui. La build #43 ha pubblicato la ISO. Il repository APT pubblico resta da verificare.
 
-> **Stato:** progettazione. Nessuna ISO avviabile, shell personalizzata o servizio IA è stato pubblicato. Le funzionalità seguenti sono obiettivi, non capacità già disponibili.
+### PDF · Genesis 0.2.0 Beta
 
-## Moduli previsti
-| Modulo | Scopo |
-|---|---|
-| ARIA Core | Orchestrazione dei servizi di sistema |
-| ARIA Glass | Shell desktop Qt/QML |
-| ARIA Intelligence | Assistenza IA locale o remota facoltativa |
-| ARIA Terminal | Terminale con suggerimenti di comandi su richiesta |
-| ARIA Bridge | Compatibilità Windows tramite Wine |
-| ARIA Connect | Integrazione con dispositivi Android |
-| ARIA Store | Ricerca applicazioni e gestione pacchetti |
-| ARIA Live | Immagine live avviabile basata su Debian |
+[Manuale completo / Full manual](PDF/ARIA-OS-Genesis.pdf) · [Manuale compatto / Short guide (IT)](PDF/ARIA-OS-Compatto.pdf) · [Pubblicazione APT / APT publishing](APT-PUBLISH.md)
 
-## Tecnologie proposte
-Debian stable, Linux, Qt 6/QML, Wayland, Rust, Python, APT, Flatpak e Wine. Obiettivo iniziale: PC x86-64. La compatibilità Windows varierà secondo l’applicazione.
+### Getting started / Primi passi
 
-## Per iniziare
-Consulta [architettura](docs/ARCHITECTURE.it.md), [piano di compilazione](docs/BUILD.it.md), [specifiche grafiche](docs/DESIGN.it.md) e [roadmap](docs/ROADMAP.it.md). Non esistono ancora istruzioni di installazione perché non è disponibile alcuna release.
+- [Installation / Installazione](INSTALLATION.md)
+- [Live USB / USB Live](LIVE.md)
+- [Hardware compatibility / Compatibilità](HARDWARE.md)
+- [Backup and recovery / Ripristino](RECOVERY.md)
 
-## Contribuire
-Consulta [contributi](CONTRIBUTING.it.md), [sicurezza](SECURITY.it.md) e [codice di condotta](CODE_OF_CONDUCT.it.md).
+### ARIA ecosystem / Ecosistema
 
-## Licenza
-In attesa di approvazione del responsabile. Vedi [nota italiana](LICENSE.it.md). I componenti di terze parti conservano le proprie licenze.
+- [Control center / Centro di controllo](ARIA-CENTER.md)
+- [Core package / Pacchetto Core](ARIA-CORE.md)
+- [Application Store / Store](ARIA-STORE.md)
+- [Update Manager / Aggiornamenti](ARIA-UPDATE.md)
+- [Signed APT repository / Repository firmato](APT-REPOSITORY.md)
+
+### Development / Sviluppo
+
+- [Release process / Rilasci](RELEASE-PROCESS.md)
+- [Validation / Collaudo](TESTING.md)
+- [Branch strategy / Strategia branch](BRANCHING.md)
+- [Troubleshooting / Risoluzione problemi](TROUBLESHOOTING.md)
+
+### Underground
+
+- [Desktop](DESKTOP.md)
+- [Terminal](TERMINAL.md)
+- [Visual identity / Identità visiva](BRAND.md)
+
+### Project references / Riferimenti
+
+- [Architecture / Architettura](docs/ARCHITECTURE.md) · [Italiano](docs/ARCHITECTURE.it.md)
+- [Build](docs/BUILD.md) · [Italiano](docs/BUILD.it.md)
+- [Design](docs/DESIGN.md) · [Italiano](docs/DESIGN.it.md)
+- [Roadmap](docs/ROADMAP.md) · [Italiano](docs/ROADMAP.it.md)
+- [Changelog](CHANGELOG.md) · [Italiano](CHANGELOG.it.md)
+- [Contributing](CONTRIBUTING.md) · [Italiano](CONTRIBUTING.it.md)
+- [Security](SECURITY.md) · [Italiano](SECURITY.it.md)
+- [Code of conduct](CODE_OF_CONDUCT.md) · [Italiano](CODE_OF_CONDUCT.it.md)
+- [License](../LICENSE) · [Nota italiana](LICENSE.it.md)
+- [Historical Alpha guide](Genesis-Alpha.md) · [Beta notes](Beta.md)

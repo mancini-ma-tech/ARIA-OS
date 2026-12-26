@@ -1,29 +1,29 @@
-[English](./ARCHITECTURE.md) | [Italiano](./ARCHITECTURE.it.md)
+[English](ARCHITECTURE.md) · [Italiano](ARCHITECTURE.it.md)
 
 # Architecture
 
+## Actual Genesis Beta
 ```mermaid
 flowchart TD
-  UI[ARIA Glass / Terminal / Store] --> CORE[ARIA Core]
-  UI --> AI[ARIA Intelligence]
-  CORE --> OS[Debian userspace / systemd / D-Bus]
-  AI --> OS
-  BR[ARIA Bridge / Wine] --> OS
-  CO[ARIA Connect] --> OS
-  OS --> K[Linux kernel]
+  U[User / Plasma Wayland] --> C[ARIA Center PyQt5]
+  C --> A[APT via Konsole and sudo]
+  C --> H[Read-only hardware tools]
+  U --> I[Calamares installer]
+  A --> D[Debian 13 userspace and systemd]
+  H --> D
+  I --> D
+  D --> K[Linux kernel]
 ```
+The Live ISO is produced by `live-build` from `live/`, with package lists, hooks, KDE defaults and branding; Calamares installs to the selected target. ARIA Center is a PyQt5 application, not a privileged daemon. APT uses configured Debian repositories and authorization.
 
-## Proposed boundaries
-- Core: Rust user-session services, typed IPC via D-Bus; privileged operations delegated to existing system services with authorization.
-- Glass: Qt 6/QML shell, initially hosted by an existing Wayland compositor; a custom compositor is a later decision.
-- Intelligence: Python service, optional model backend, explicit consent for network requests; no shell execution by default.
-- Terminal: existing terminal engine initially; suggestions require review and confirmation.
-- Bridge: Wine integration with isolated prefixes; no promise of universal Windows compatibility.
-- Connect: authenticated local-network pairing, initially Android; no root requirement for planned basic features.
-- Store: frontend to supported package systems; preserve package signatures and authorization.
-- Live: Debian live-build configuration, reproducible inputs and release checksums.
+## Development and proposed modules
+| Module | Reality |
+|---|---|
+| ARIA Live, Store, Center, Hardware, Update | Implemented Beta scope |
+| ARIA Core | First native package in main; future orchestration/IPC not implemented |
+| Glass | KDE Underground now; custom Qt/QML shell future |
+| Intelligence | Optional local/remote assistance planned, no bundled runtime |
+| Terminal | Konsole now; intelligent command suggestions planned |
+| Bridge, Connect | Compatibility and Android integration planned |
 
-## Initial scope
-x86-64, UEFI and legacy BIOS testing where supported. Reuse existing kernel drivers and system services. No custom kernel, installer, mobile OS or universal application compatibility in the initial milestone.
-
-All interfaces are proposals. Define versioned IPC contracts before implementation.
+Future IPC and privilege boundaries must be designed and versioned before implementation. Remote AI and shell execution require explicit approval. See [Core](../ARIA-CORE.md), [Desktop](../DESKTOP.md), [APT repository](../APT-REPOSITORY.md).

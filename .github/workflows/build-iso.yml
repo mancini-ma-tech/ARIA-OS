@@ -6,6 +6,12 @@ on:
     branches:
       - main
       - 'genesis/**'
+    # Documentation and standalone package tests do not affect live-build.
+    paths-ignore:
+      - 'Documentation/**'
+      - '*.md'
+      - '.github/workflows/aria-packages.yml'
+      - 'tests/apt-upgrade.sh'
 
 permissions:
   contents: read

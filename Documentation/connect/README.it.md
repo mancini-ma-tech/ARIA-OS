@@ -1,5 +1,7 @@
-[English](./README.md) | [Italiano](./README.it.md)
+[English](README.md) · [Italiano](README.it.md)
 
 # ARIA Connect
 
-Riservato alla futura implementazione. Consulta [architettura](../docs/ARCHITECTURE.it.md).
+Associazione autenticata di dispositivi pianificata, inizialmente Android; non un servizio Beta installato. Vedi [Architettura](../docs/ARCHITECTURE.it.md).
+
+[Indice documentazione](../README.it.md).

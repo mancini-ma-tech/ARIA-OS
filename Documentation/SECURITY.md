@@ -1,8 +1,17 @@
-[English](./SECURITY.md) | [Italiano](./SECURITY.it.md)
+[English](SECURITY.md) · [Italiano](SECURITY.it.md)
 
 # Security policy
-No supported release exists yet. Do not use development images for sensitive workloads.
 
-Report suspected vulnerabilities privately through GitHub private vulnerability reporting if enabled, or contact a maintainer privately. Do not publish secrets or exploit details in public issues. Include affected revision, impact and safe reproduction steps.
+## Supported versions
+Genesis Alpha/Beta are experimental; no security support SLA or stable production release is declared. Keep Debian security updates enabled. Do not rely on development images for sensitive workloads.
 
-Design requirements: least privilege, explicit consent for remote AI, no automatic execution of AI-generated commands, signed release checksums when release infrastructure exists, and documented dependency updates. Never bundle API keys. Security reporting channels and response targets must be established before release.
+## Report privately
+Use GitHub private vulnerability reporting if enabled or contact the maintainer privately. Include affected revision, impact and safe reproduction; do not post exploit details, secrets or personal data publicly. A dedicated contact and response SLA are not yet established.
+
+## Controls and open work
+- APT signature verification and explicit authorization for privileged tasks; scoped keyring for future ARIA repository. Never bypass authentication.
+- CI release gate: tested commit, checksums and verified assets. SHA256 is integrity checking, not an independent signature; signed publication infrastructure remains to be established.
+- Protect release tokens/signing keys, minimize permissions and review dependencies and workflows. Secure Boot, installed-session coverage and hardware security still need broader validation.
+- Optional future AI must require explicit consent for remote requests and shell execution.
+
+See [APT repository](APT-REPOSITORY.md), [releases](RELEASE-PROCESS.md), [testing](TESTING.md).

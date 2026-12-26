@@ -1,16 +1,14 @@
-[English](./ROADMAP.md) | [Italiano](./ROADMAP.it.md)
+[English](ROADMAP.md) · [Italiano](ROADMAP.it.md)
 
 # Roadmap
-All milestones are planned, without committed dates.
 
-| Milestone | Deliverable | Exit criteria |
+| Version | Status | Exit criteria / scope |
 |---|---|---|
-| M0 | Repository and decisions | License, target architecture and build environment approved |
-| M1 | Live base | ISO builds and boots in a VM; no automatic disk writes |
-| M2 | Hardware validation | Ventoy and direct USB boot tested on documented hardware |
-| M3 | Glass prototype | Session starts, launcher opens apps, logout works |
-| M4 | Core and AI prototype | IPC works, AI optional, command execution requires consent |
-| M5 | Genesis preview | Documented tests, known issues, checksums and release notes |
-| Later | Bridge, Connect, Store | Separate compatibility and security tests |
+| 0.1.0 Genesis Alpha | VM validated | Debian Live, Calamares, UEFI, installed login screen |
+| 0.2.0 Genesis Beta | VM validated; first physical result reported | Desktop tools, zram, Chromium; real release publication still under verification |
+| 0.3.0 Genesis Updates | In development | Native Core, signed remote APT feed, user-consented Update Manager, tested rollback |
+| 0.4.0 Ecosystem | Planned | Expand Store, terminal and hardware tooling with evidence |
+| 0.9.0 RC | Planned | Broader device and installation tests, supported update/recovery policy |
+| 1.0.0 Stable | Target | Defined support policy, reliable signed distribution, validated scope |
 
-Genesis is a developer preview, not a production-ready release. Release dates depend on validation.
+No committed dates. Do not label planned features as shipped. [Release process](../RELEASE-PROCESS.md) · [Testing](../TESTING.md) · [APT repository](../APT-REPOSITORY.md).

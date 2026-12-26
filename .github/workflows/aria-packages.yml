@@ -1,0 +1,48 @@
+name: ARIA packages
+on:
+  push:
+    branches: [main, genesis/updates, updates/apt-validation]
+    paths: ['live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
+  pull_request:
+    paths: ['live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test package
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends procps hostname gnupg dpkg-dev
+          chmod 755 packages/aria-core/usr/bin/aria-core
+          bash -n packages/aria-core/usr/bin/aria-core
+          mkdir -p output
+          dpkg-deb --root-owner-group --build packages/aria-core output/
+          version=$(dpkg-deb -f output/*.deb Version)
+          apt-get install -y ./output/*.deb
+          test "$(dpkg-query -W -f='${Version}' aria-core)" = "$version"
+          aria-core | grep -Fx "Core: ${version%-*}"
+          dpkg-query -W aria-core
+          cd output
+          sha256sum *.deb > SHA256SUMS
+      - name: Verify signed repository and reject altered metadata
+        run: bash tests/apt-upgrade.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aria-core-package
+          path: output/
+
+  center:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test ARIA Update offscreen
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-pyqt5
+          QT_QPA_PLATFORM=offscreen python3 live/config/includes.chroot/usr/local/bin/aria-center --page update --self-test
