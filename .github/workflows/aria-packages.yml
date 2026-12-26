@@ -1,10 +1,10 @@
 name: ARIA packages
 on:
   push:
-    branches: [main, genesis/updates, updates/apt-validation]
-    paths: ['live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
+    branches: [main, genesis/evolution, genesis/updates, updates/apt-validation]
+    paths: ['live/config/includes.chroot/usr/local/bin/aria-channel', 'tests/apt-channel*', 'live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
   pull_request:
-    paths: ['live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
+    paths: ['live/config/includes.chroot/usr/local/bin/aria-channel', 'tests/apt-channel*', 'live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
       - name: Build and test package
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends procps hostname gnupg dpkg-dev
+          apt-get install -y --no-install-recommends procps hostname gnupg dpkg-dev python3
           chmod 755 packages/aria-core/usr/bin/aria-core
           bash -n packages/aria-core/usr/bin/aria-core
           mkdir -p output
@@ -31,6 +31,32 @@ jobs:
           sha256sum *.deb > SHA256SUMS
       - name: Verify signed repository and reject altered metadata
         run: bash tests/apt-upgrade.sh
+      - name: Validate signed channel layouts and invalid choices
+        run: bash tests/apt-channels.sh
+      - name: Exercise APT activation with disposable signatures and reject wrong channels
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          export GNUPGHOME="$tmp/keys"
+          mkdir -m700 "$GNUPGHOME"
+          trap 'gpgconf --kill gpg-agent || true; rm -rf "$tmp"' EXIT
+          export ARIA_APT_PASSPHRASE=ci-only
+          gpg --batch --pinentry-mode loopback --passphrase-fd 0 --quick-gen-key \
+            'Genesis ephemeral CI' rsa2048 sign 1d <<< "$ARIA_APT_PASSPHRASE"
+          key=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr" && !seen++ {print $10}')
+          bash scripts/build-apt.sh output/*.deb "$tmp/archive" "$key"
+          for channel in beta stable; do
+            bash scripts/build-apt.sh output/*.deb "$tmp/archive" "$key" "$channel"
+          done
+          python3 tests/apt-channel.py "$tmp/archive"
+          mv "$tmp/archive/beta" "$tmp/original"
+          mv "$tmp/archive/stable" "$tmp/archive/beta"
+          if python3 tests/apt-channel.py "$tmp/archive" > "$tmp/log" 2>&1; then
+            echo "Accepted another signed channel as Beta" >&2
+            exit 1
+          fi
+          grep -F 'Identità Beta non confermata' "$tmp/log"
       - uses: actions/upload-artifact@v4
         with:
           name: aria-core-package
