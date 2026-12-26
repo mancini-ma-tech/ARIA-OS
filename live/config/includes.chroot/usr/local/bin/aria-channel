@@ -1,0 +1,64 @@
+#!/usr/bin/python3 -I
+"""Manage only the ARIA Beta source. Never install packages."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+KEY = Path("/usr/share/keyrings/aria-archive-keyring.gpg")
+TARGET = Path("/etc/apt/sources.list.d/aria-channel.list")
+URL = "https://mancini-ma-tech.github.io/ARIA-OS/apt/beta/"
+SOURCE = f"deb [signed-by={KEY}] {URL} ./\n"
+
+
+def verify():
+    if not KEY.is_file():
+        raise ValueError(f"Portachiavi ARIA mancante: {KEY}")
+    with tempfile.TemporaryDirectory() as tmp:
+        base = Path(tmp)
+        source = base / "beta.list"
+        source.write_text(SOURCE)
+        lists = base / "lists"
+        lists.mkdir()
+        opts = ["-o", f"Dir::Etc::sourcelist={source}",
+                "-o", "Dir::Etc::sourceparts=-",
+                "-o", f"Dir::State::lists={lists}",
+                "-o", "Dir::Cache::pkgcache=",
+                "-o", "Dir::Cache::srcpkgcache=",
+                "-o", "Acquire::Retries=0",
+                "-o", "Acquire::https::Timeout=10"]
+        subprocess.run(["/usr/bin/apt-get", *opts, "--error-on=any", "update"], check=True)
+        release, = lists.glob("*_InRelease")
+        if "Codename: aria-beta" not in release.read_text().splitlines():
+            raise ValueError("Identità Beta non confermata.")
+        subprocess.run(["/usr/bin/apt-cache", *opts, "show", "aria-core",
+                        "-o", "Dir::State::status=/dev/null"], check=True,
+                       stdout=subprocess.DEVNULL)
+
+
+def apply(action):
+    if action not in ("beta", "off"):
+        raise ValueError("Usa beta oppure off.")
+    if TARGET.is_symlink() or (TARGET.exists() and TARGET.read_text() != SOURCE):
+        raise ValueError("Sorgente personalizzata rilevata. Operazione annullata.")
+    if action == "off":
+        TARGET.unlink(missing_ok=True)
+        return
+    verify()
+    if not TARGET.exists():
+        with tempfile.NamedTemporaryFile(dir=TARGET.parent, mode="w") as staging:
+            staging.write(SOURCE)
+            staging.flush()
+            os.fchmod(staging.fileno(), 0o644)
+            os.link(staging.name, TARGET)
+
+
+if __name__ == "__main__":
+    try:
+        if os.geteuid() or len(sys.argv) != 2:
+            raise ValueError("Uso: sudo aria-channel beta|off")
+        apply(sys.argv[1])
+        print("Operazione completata. Aggiorna l’elenco dei pacchetti.")
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(f"ARIA Channels: {error}")

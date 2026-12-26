@@ -318,7 +318,7 @@ class Center(W.QMainWindow):
             "Beta": "Anteprime da provare. Sono possibili regressioni.",
             "Nightly": "Build sperimentali. Possono impedire l’avvio del sistema.",
         }
-        panel = W.QGroupBox("ARIA Channels · Anteprima")
+        panel = W.QGroupBox("ARIA Channels")
         layout = W.QVBoxLayout(panel)
         row = W.QHBoxLayout()
         choice = self.channel_choice = W.QComboBox()
@@ -336,6 +336,7 @@ class Center(W.QMainWindow):
             detail.setText(channels.get(name, "Nessuna preferenza salvata."))
             status.setText("Preferenza salvata" if name and name == saved else
                            "Scelta da salvare" if name else "")
+            enable.setEnabled(name == saved == "Beta")
             save.setEnabled(bool(name) and name != saved)
 
         def persist():
@@ -352,6 +353,7 @@ class Center(W.QMainWindow):
             refresh()
 
         save = self.channel_save = self.button("Salva preferenza", persist, True)
+        enable = self.channel_enable = self.button("Attiva Beta", lambda: self.change_channel("beta"))
         choice.currentTextChanged.connect(refresh)
         refresh()
         row.addWidget(choice, 1)
@@ -359,8 +361,20 @@ class Center(W.QMainWindow):
         layout.addLayout(row)
         layout.addWidget(detail)
         layout.addWidget(status)
-        layout.addWidget(self.muted("La scelta vale solo per il tuo profilo. I canali non sono ancora attivi. APT continua a usare le sorgenti configurate."))
+        layout.addWidget(self.muted("Salvare la preferenza non modifica APT. Solo Beta può essere attivato dopo la verifica della firma. Stable e Nightly restano in anteprima."))
+        layout.addWidget(enable)
+        layout.addWidget(self.button("Disattiva sorgente Beta", lambda: self.change_channel("off")))
         return panel
+
+    def change_channel(self, action):
+        prompt = ("Verificare e aggiungere la sorgente sperimentale Beta per tutti gli utenti?"
+                  if action == "beta" else "Rimuovere la sorgente Beta gestita da ARIA Center?")
+        prompt += " I pacchetti installati resteranno invariati. Dopo il comando aggiorna l’elenco."
+        if W.QMessageBox.question(self, "ARIA Channels", prompt,
+                                  W.QMessageBox.Yes | W.QMessageBox.No,
+                                  W.QMessageBox.No) == W.QMessageBox.Yes:
+            self.launch("/usr/bin/konsole", "--hold", "-e", "/usr/bin/sudo", "--",
+                        "/usr/local/bin/aria-channel", action)
 
     def updates(self):
         page, l = self.page("ARIA Update", "Pacchetti delle sorgenti APT configurate e nuove ISO.")
@@ -423,7 +437,9 @@ def self_test(win, app):
         for name in ("Stable", "Beta", "Nightly"):
             win.channel_choice.setCurrentText(name)
             assert win.channel_save.isEnabled()
+            assert not win.channel_enable.isEnabled()
             win.channel_save.click()
+            assert win.channel_enable.isEnabled() == (name == "Beta")
             assert win.channel_status.text() == "Preferenza salvata"
             assert not win.channel_save.isEnabled()
         panel = win.channel_panel()

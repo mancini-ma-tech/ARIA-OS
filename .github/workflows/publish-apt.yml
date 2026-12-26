@@ -44,10 +44,14 @@ jobs:
           test -n "$actual"
           test "$actual" = "$FINGERPRINT"
           bash scripts/build-apt.sh core.deb site/apt "$actual"
+          bash scripts/build-apt.sh core.deb site/apt "$actual" beta
       - name: Confirm signing subkey and package permissions
         run: |
           set -euo pipefail
           gpgv --keyring "$PWD/site/apt/aria-archive-keyring.gpg" --status-fd 1 site/apt/InRelease | grep -F '[GNUPG:] VALIDSIG C1735AAE0B3ECED347B662797941EB0DAC534E88 '
+          gpgv --keyring "$PWD/site/apt/aria-archive-keyring.gpg" --status-fd 1 site/apt/beta/InRelease | grep -F '[GNUPG:] VALIDSIG C1735AAE0B3ECED347B662797941EB0DAC534E88 '
+          grep -Fxq 'Codename: aria-beta' site/apt/beta/InRelease
+          python3 tests/apt-channel.py site/apt
           dpkg-deb -x core.deb extracted
           test -x extracted/usr/bin/aria-core
       - uses: actions/upload-artifact@v4
@@ -80,6 +84,8 @@ jobs:
             test ! -L dashboard/assets
             install -Dm644 "dashboard/$file" "site/$file"
           done
+          test -s site/apt/beta/InRelease
+          test -s site/apt/beta/Packages.gz
           test -s site/apt/InRelease
           test -s site/apt/Packages.gz
           test -s site/apt/aria-archive-keyring.gpg

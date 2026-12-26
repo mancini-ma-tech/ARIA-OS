@@ -31,3 +31,9 @@ Each channel directory must be new. Three arguments preserve the original archiv
 In **Aggiornamenti → ARIA Channels**, scegli Stable, Beta o Nightly e premi **Salva preferenza**. Il profilo memorizza la scelta. Nessuna sorgente APT viene modificata e il canale non viene attivato automaticamente.
 
 Under **Aggiornamenti → ARIA Channels**, choose Stable, Beta or Nightly and click **Salva preferenza**. Your profile remembers the choice. This does not change APT sources or automatically activate the channel.
+
+### Beta · APT
+
+Dopo la pubblicazione su GitHub Pages, salva Beta e scegli **Attiva Beta**. Serve il portachiavi ARIA già verificato in `/usr/share/keyrings/aria-archive-keyring.gpg`. Il comando controlla l’indice firmato e la presenza di aria-core prima di aggiungere `/etc/apt/sources.list.d/aria-channel.list`. Aggiorna quindi l’elenco. **Disattiva sorgente Beta** rimuove solo il file gestito. Nessun downgrade automatico. Stable e Nightly restano preferenze.
+
+After Pages deployment, save Beta and choose **Attiva Beta**. A previously verified ARIA keyring at the path above is required. The helper checks the signed index and aria-core before adding the system source. Refresh package lists afterwards. **Disattiva sorgente Beta** removes only the managed source. No automatic downgrade. Stable and Nightly remain preferences.
