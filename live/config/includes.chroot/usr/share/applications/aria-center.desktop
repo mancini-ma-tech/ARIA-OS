@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=ARIA Center
-Comment=Centro di controllo Genesis
-Exec=/usr/local/bin/aria-center --page control
-Icon=aria-underground
-Terminal=false
-Categories=Settings;

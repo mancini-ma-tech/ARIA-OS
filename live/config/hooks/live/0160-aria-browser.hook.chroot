@@ -1,7 +1,0 @@
-#!/bin/sh
-set -eu
-for file in /usr/bin/chromium /usr/lib/chromium/chrome-sandbox /usr/share/applications/chromium.desktop /usr/share/aria/welcome.html; do
-    test -s "$file" || { echo "ARIA: manca $file" >&2; exit 1; }
-done
-chmod +x /usr/local/bin/aria-hardware
-chromium --version

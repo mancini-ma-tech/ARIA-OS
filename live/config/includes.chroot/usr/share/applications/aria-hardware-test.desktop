@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=ARIA Hardware Test
-Comment=Rapporto verifiche hardware
-Exec=/usr/local/bin/aria-center --page hardware
-Icon=aria-underground
-Terminal=false
-Categories=System;

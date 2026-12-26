@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=ARIA Hardware
-Comment=Controlla avvio, rete, grafica e audio
-Exec=konsole --hold -e /usr/local/bin/aria-hardware
-Icon=computer
-Terminal=false
-Categories=System;Utility;

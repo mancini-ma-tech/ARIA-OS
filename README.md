@@ -1,172 +1,38 @@
-<div align="center">
+# ARIA OS — Genesis Control
 
-<img width="100%" alt="ARIA OS — Project Genesis" src="https://capsule-render.vercel.app/api?type=waving&color=0:100b19,50:42246b,100:8b5cf6&height=220&section=header&text=ARIA%20OS&fontSize=76&fontColor=ffffff&animation=fadeIn&desc=PROJECT%20GENESIS%20%2F%20UNDERGROUND&descSize=17&descAlignY=76"/>
+Dashboard in italiano per lo sviluppo di [ARIA OS — Project Genesis](https://github.com/mancini-ma-tech/ARIA-OS), in stile Underground.
 
-### UN SISTEMA OPERATIVO. UNA NUOVA IDENTITÀ.
+## GitHub Pages
 
-[![Download](https://img.shields.io/badge/DOWNLOAD-RELEASES-8B5CF6?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mancini-ma-tech/ARIA-OS/releases)
-[![Builds](https://img.shields.io/badge/GENESIS-BUILDS-302040?style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/mancini-ma-tech/ARIA-OS/actions)
-[![Issues](https://img.shields.io/badge/FEEDBACK-ISSUES-302040?style=for-the-badge)](https://github.com/mancini-ma-tech/ARIA-OS/issues)
+Il branch `gh-pages` contiene la dashboard e i suoi sorgenti, indipendenti dai branch del sistema operativo. La pubblicazione usa **Deploy from a branch → gh-pages → / (root)** nelle impostazioni Pages.
 
-![Debian](https://img.shields.io/badge/Debian-13_Trixie-8B5CF6?style=flat-square&logo=debian&logoColor=white)
-![Plasma](https://img.shields.io/badge/Desktop-KDE_Plasma-8B5CF6?style=flat-square&logo=kde&logoColor=white)
-![Wayland](https://img.shields.io/badge/Session-Wayland-302040?style=flat-square)
-![AMD64](https://img.shields.io/badge/Architecture-AMD64-302040?style=flat-square)
-![Status](https://img.shields.io/badge/Development-Experimental-8B5CF6?style=flat-square)
+L'applicazione è interamente statica. I dati pubblici di GitHub vengono letti direttamente dal browser tramite le API ufficiali: repository, branch, build, pull request, merge, release, documentazione e issue. Ogni fonte riporta l'ora di lettura e un eventuale errore. Gli elenchi hanno una dimensione limitata, segnalata nell'interfaccia. Nessun token è incluso o richiesto. Revisioni e merge si completano su GitHub.
 
-[Visione](#01--identity) · [Ecosistema](#02--ecosystem) · [Collaudo](#03--validation) · [Roadmap](#05--roadmap) · [Installazione](#06--get-started) · [English](README.en.md)
+Attività e checklist vengono salvate in IndexedDB **nel browser di ogni visitatore**, senza condivisione automatica tra dispositivi. Esporta il **Backup JSON** per conservarle o importarle altrove. Cancellare i dati del sito rimuove il workspace locale. Le attività iniziali sono suggerimenti contestuali, tutti da verificare. Nessun dato del Site privato viene importato automaticamente.
 
-<br>
+Il sito è pubblico. Le note locali non vengono pubblicate nella repository né trasmesse da Genesis Control. Le richieste ai servizi GitHub e Google Fonts seguono le loro politiche. Le API GitHub pubbliche applicano limiti di frequenza: usa l'aggiornamento manuale quando serve.
 
-<img src="Documentation/underground.png" width="100%" alt="ARIA OS Underground desktop"/>
+## Funzioni
 
-*Dark by design. Built on Linux.*
+- Panoramica del progetto, roadmap a colonne e priorità.
+- Build e Actions filtrabili per stato e branch, collegamenti a log e artifact.
+- Pull request aperte, chiuse e unite; branch sorgente e destinazione.
+- Release con note e asset, indice dei file Markdown e PDF su main.
+- Issue aperte, con conversione in correzione locale da pianificare.
+- Checklist di test e correzioni, note, scadenze e registrazione degli esiti.
+- Ricerca, riepilogo testuale, backup JSON e importazione con conferma.
+- Salvataggi transazionali e controllo dei conflitti tra schede.
 
-</div>
+## Sviluppo
 
----
+Node.js 22 o successivo:
 
-## Manuali ufficiali in PDF · Genesis 0.2.0 Beta
-
-- [Manuale completo · italiano e inglese · 56 pagine](Documentation/PDF/ARIA-OS-Genesis.pdf)
-- [Manuale compatto · italiano · 20 pagine](Documentation/PDF/ARIA-OS-Compatto.pdf)
-
-## 01 / Identity
-
-**ARIA OS — Project Genesis** è una distribuzione GNU/Linux basata su Debian 13 Trixie, ideata e sviluppata da [Massimiliano Mancini](https://github.com/mancini-ma-tech).
-
-Underground è la sua identità: nero profondo, accenti ultravioletti, desktop KDE Plasma e strumenti integrati. Genesis è il percorso verso un ecosistema software indipendente, aggiornabile e riconoscibile.
-
-## 02 / Ecosystem
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-### ◈ GENESIS DESKTOP
-KDE Plasma · Wayland · tema Underground · pannello flottante.
-
-### ◈ ARIA CENTER
-Accesso centralizzato agli strumenti di sistema, introdotto nella Beta.
-
-### ◈ ARIA STORE
-Catalogo delle applicazioni basato su APT, nella Beta.
-
-</td>
-<td width="50%" valign="top">
-
-### ◈ ARIA CORE
-Primo pacchetto nativo, con aggiornamento locale firmato collaudato.
-
-### ◈ ARIA UPDATE
-Gestione pacchetti nella Beta; distribuzione proprietaria in sviluppo.
-
-### ◈ ARIA HARDWARE
-Diagnostica hardware introdotta nella Beta.
-
-</td>
-</tr>
-</table>
-
-**Base tecnologica:** Debian · Linux · Calamares · NetworkManager · PipeWire · Chromium (Beta) · Zram (Beta).
-
-## 03 / Validation
-
-<div align="center">
-
-| CALAMARES | INSTALLATION | LOGIN |
-| :---: | :---: | :---: |
-| ![Installer](Documentation/installer.png) | ![Complete](Documentation/complete.png) | ![Login](Documentation/login.png) |
-
-[Alpha — test QEMU](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51572989819) · [Beta — test QEMU](https://github.com/mancini-ma-tech/ARIA-OS/actions/runs/51604846801)
-
-</div>
-
-La Beta ha superato i test di compilazione ISO, avvio UEFI, desktop Live, installazione Calamares, riavvio dal disco virtuale e verifica dell'account installato.
-
-### Hardware Lab / 24.12.2026
-
-Primo collaudo fisico dichiarato dal progetto: HP Chromebook Blooglet rev4, Intel Gemini Lake, 4 GB RAM, eMMC.
-
-<div align="center">
-
-| **5,994 s** | **0** | **0.2.1** |
-| :---: | :---: | :---: |
-| Kernel + userspace | Unità systemd fallite | ARIA Core aggiornato |
-
-</div>
-
-| Verifica | Esito |
-| --- | --- |
-| Installazione fisica Beta | Completata |
-| Audio interno | Funzionante dopo aggiunta dei profili ALSA UCM |
-| Zram LZ4 | Attiva |
-| Timeshift | Primo snapshot creato |
-| APT firmato locale | Aggiornamento Core 0.2.0 → 0.2.1 riuscito |
-
-Le misure riguardano un singolo dispositivo. Il tempo di avvio esclude firmware, bootloader e completamento della sessione desktop. Il ripristino dello snapshot e la compatibilità generale non sono ancora convalidati.
-
-## 04 / Native updates
-
-```mermaid
-flowchart LR
-    A[Source code] --> B[GitHub Actions]
-    B --> C[DEB packages]
-    C --> D[Signed APT repository]
-    D --> E[ARIA Update]
-    E --> F[ARIA OS]
-    classDef underground fill:#302040,stroke:#8b5cf6,color:#ffffff;
-    class A,B,C,D,E,F underground;
+```sh
+npm install
+npm run build
+npm test
 ```
 
-*Architettura obiettivo del sistema di distribuzione.*
+La build riproducibile con versioni dirette fissate produce `dist/`. Per aggiornare questo branch, copia `dist/index.html`, `dist/favicon.svg`, `dist/.nojekyll` e `dist/assets/` nella radice mantenendo i sorgenti. Poi crea un commit su `gh-pages`. Non è necessario modificare `main` o `genesis/beta`.
 
-- [x] Prototipo ARIA Core e repository APT locale firmato
-- [x] Aggiornamento locale senza reinstallazione
-- [x] Sorgenti e workflow di compilazione su `main`
-- [x] Simulazione APT e controllo della firma in CI
-- [ ] Pubblicazione del repository firmato
-- [ ] Integrazione con ARIA Update e aggiornamenti di sistema
-
-[Segui Genesis Updates →](Documentation/APT-REPOSITORY.md)
-
-## 05 / Roadmap
-
-| Versione | Progetto | Stato |
-| :--- | :--- | :--- |
-| **0.1.0** | Genesis Alpha | 🟢 Convalidata in VM |
-| **0.2.0** | Genesis Beta | 🟢 Convalidata in VM e primo test fisico |
-| **0.3.0** | Genesis Updates | 🟣 In sviluppo |
-| **0.4.0** | Ecosystem | ⚪ Pianificata |
-| **0.9.0** | Release Candidate | ⚪ Pianificata |
-| **1.0.0** | Genesis Stable | ⚪ Obiettivo futuro |
-
-**Visione futura:** Glass · Intelligence · Terminal · Connect · Bridge.
-
-## 06 / Get started
-
-[**Centro documentazione bilingue**](Documentation/README.it.md) — [Installazione](Documentation/INSTALLATION.md) · [Live](Documentation/LIVE.md) · [Hardware](Documentation/HARDWARE.md) · [ARIA Update](Documentation/ARIA-UPDATE.md) · [Rilasci](Documentation/RELEASE-PROCESS.md) · [Risoluzione problemi](Documentation/TROUBLESHOOTING.md).
-
-1. Scarica una ISO disponibile nelle [Release ufficiali](https://github.com/mancini-ma-tech/ARIA-OS/releases).
-2. Verifica il checksum SHA256.
-3. Prepara una chiavetta USB avviabile.
-4. Prova la modalità Live prima di installare.
-
-> [!WARNING]
-> ARIA OS è sperimentale. Esegui un backup esterno prima dell'installazione. Le funzionalità Beta e Updates possono trovarsi in branch separati e non essere ancora presenti nelle ISO pubblicate o nel ramo main.
-
-[Guida Alpha](Documentation/Genesis-Alpha.md) · [Codice Beta](https://github.com/mancini-ma-tech/ARIA-OS/tree/genesis/beta) · [Segnala un problema](https://github.com/mancini-ma-tech/ARIA-OS/issues/new/choose)
-
----
-
-<div align="center">
-
-### WELCOME TO THE UNDERGROUND.
-
-**Designed & developed by [Massimiliano Mancini](https://github.com/mancini-ma-tech)**
-
-© 2026 · [Licenza](LICENSE) dei materiali originali ARIA OS. I componenti di terze parti mantengono le rispettive licenze.
-
-<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:100b19,100:8b5cf6&height=100&section=footer"/>
-
-</div>
+React, Lucide e gli altri componenti distribuiti mantengono le rispettive licenze nei commenti del bundle.

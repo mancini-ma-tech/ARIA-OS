@@ -1,24 +1,3 @@
-# Build artifacts
-*.iso
-*.img
-*.qcow2
-*.log
-
-# Build directories
-build/
+node_modules/
 dist/
-target/
-cache/
-live/.build/
-live/chroot/
-live/binary/
-live/cache/
-
-# IDE
-.vscode/
-.idea/
-
-# Temporary files
-*.tmp
-*.swp
-.env
+.openai/

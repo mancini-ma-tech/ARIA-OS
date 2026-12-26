@@ -1,0 +1,9 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {validateItems,parseBackup,createBackup} from '../src/storage.mjs';
+import {fetchSource} from '../src/github.mjs';
+const item={id:'a',title:'Test Live',kind:'test',area:'Hardware',status:'Da fare',priority:'Alta',notes:'',due:''};
+test('backup round-trip and validation',()=>{assert.deepEqual(parseBackup(createBackup([item])),[item]);for(const items of [[item,item],[{...item,status:'fake'}],[{...item,title:''}],[{...item,notes:'x'.repeat(5001)}],Array(201).fill(item)])assert.throws(()=>validateItems(items));assert.throws(()=>parseBackup('{'));assert.throws(()=>parseBackup(JSON.stringify({schema:1,repository:'other',items:[]})));});
+test('public GitHub reads and explicit rate-limit failure',async()=>{let url;const r=await fetchSource('runs',async(u)=>{url=u;return Response.json({workflow_runs:[]},{headers:{link:'<https://api.github.com/next>; rel="next"'}})});assert.equal(url,'https://api.github.com/repos/mancini-ma-tech/ARIA-OS/actions/runs?per_page=50');assert.equal(r.limited,true);assert.ok(r.fetchedAt);await assert.rejects(()=>fetchSource('unknown'));await assert.rejects(()=>fetchSource('repo',async()=>Response.json({}, {status:403,headers:{'x-ratelimit-reset':'2000000000'}})),e=>!!e.retryAt);});
+test('Pages output is self-contained and uses repository-relative paths',async()=>{const html=await readFile('dist/index.html','utf8');assert.match(html,/src="\.\/assets\/app\.js"/);assert.match(html,/href="\.\/assets\/app\.css"/);const js=await readFile('dist/assets/app.js','utf8');assert.ok(!js.includes('/api/board'));assert.ok(!js.includes('/api/github?'));assert.ok(!js.includes('/signin-with-chatgpt'));assert.ok(!js.includes('airyloom512'));assert.match(js,/api\.github\.com/);assert.match(js,/indexedDB/);});

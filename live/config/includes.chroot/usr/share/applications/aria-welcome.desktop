@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=ARIA Welcome
-Name[it]=Benvenuto in ARIA
-Comment=Guida locale, browser e supporto
-Exec=/usr/bin/chromium file:///usr/share/aria/welcome.html
-Icon=aria-underground
-Terminal=false
-Categories=System;Documentation;

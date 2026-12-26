@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=ARIA Store
-Comment=Catalogo pacchetti Debian
-Exec=/usr/local/bin/aria-center --page store
-Icon=aria-underground
-Terminal=false
-Categories=Settings;PackageManager;
