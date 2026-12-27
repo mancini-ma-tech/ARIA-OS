@@ -134,7 +134,7 @@ class Center(W.QMainWindow):
         col.setSpacing(12)
         brand = W.QLabel("ARIA / GENESIS", objectName="brand")
         col.addWidget(brand)
-        col.addWidget(self.muted("UNDERGROUND · 0.2"))
+        col.addWidget(self.muted("UNDERGROUND · 1.0"))
         self.stack = W.QStackedWidget()
         pages = [("Panoramica", self.overview), ("ARIA Store", self.store_page),
                  ("Aggiornamenti", self.updates), ("Prove hardware", self.hardware)]

@@ -5,6 +5,7 @@ on:
     paths: ['live/config/includes.chroot/usr/local/bin/aria-channel', 'tests/apt-channel*', 'live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
   pull_request:
     paths: ['live/config/includes.chroot/usr/local/bin/aria-channel', 'tests/apt-channel*', 'live/config/includes.chroot/usr/local/bin/aria-center', 'scripts/build-apt.sh', '.github/workflows/publish-apt.yml', 'packages/**', 'tests/apt-upgrade.sh', '.github/workflows/aria-packages.yml']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read

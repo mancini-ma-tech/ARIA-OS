@@ -14,7 +14,18 @@ if (( bytes >= 2147483648 )); then
     exit 1
 fi
 
-if [ "$mode" = beta ]; then
+pre=true
+latest=false
+label="0.2.0 Beta"
+if [ "$mode" = stable ]; then
+    test "${GITHUB_REF:?}" = refs/heads/genesis/evolution
+    tag=v1.0.0
+    target=${GITHUB_SHA:?}
+    label="1.0.0 Stable"
+    title="ARIA OS $label · Genesis Underground"
+    pre=false
+    latest=true
+elif [ "$mode" = beta ]; then
     tag="v0.2.0-beta.${GITHUB_RUN_NUMBER:?}"
     target=${GITHUB_SHA:?}
     title="ARIA OS 0.2.0 Beta · Genesis Underground (build ${GITHUB_RUN_NUMBER})"
@@ -41,7 +52,7 @@ find_release_id() {
              ((.body // "") | split("\n") | index($validation) != null))) | .id'
 }
 
-if [ "$mode" = beta ]; then
+if [ "$mode" != alpha ]; then
     # Ensure the tag points to the exact tested commit; never move it.
     if ! gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha > "$tmp/tag" 2>/dev/null; then
         gh api --method POST "repos/$repo/git/refs" \
@@ -55,15 +66,18 @@ if [ "$actual" != "$target" ]; then
 fi
 
 release_id=$(find_release_id)
-if [ "$mode" = beta ] && [ -z "$release_id" ]; then
+if [ "$mode" != alpha ] && [ -z "$release_id" ]; then
         cat > "$tmp/notes.md" <<EOF
-# Genesis Underground · 0.2.0 Beta
+# Genesis Underground · $label
 
 Debian 13, KDE Plasma Wayland, Chromium, ARIA Center, Store and Update.
 Includes a hardware report tool, zram and a custom boot appearance.
 
 The exact ISO below passed the workflow's checksum, UEFI Live desktop,
 Calamares installation to a disposable virtual disk, installed login and account tests.
+Tested platform: amd64 UEFI virtual machine. ARIA Channels is experimental.
+The Stable ISO does not activate a remote ARIA Stable APT repository.
+Prova la modalità Live prima di installare e salva i tuoi dati su un supporto esterno.
 Physical hardware compatibility and Secure Boot still require manual testing.
 
 Verify the downloaded ISO beside SHA256SUMS with \`sha256sum -c SHA256SUMS\`.
@@ -74,8 +88,8 @@ EOF
     # Use the ID from the creation response, never rediscover a fresh draft by tag.
     gh api --method POST "repos/$repo/releases" \
         -f tag_name="$tag" -f target_commitish="$target" -f name="$title" \
-        -f body="$(cat "$tmp/notes.md")" -F draft=true -F prerelease=true \
-        -f make_latest=false > "$tmp/created.json"
+        -f body="$(cat "$tmp/notes.md")" -F draft=true -F prerelease="$pre" \
+        -f make_latest="$latest" > "$tmp/created.json"
     release_id=$(jq -er '.id | select(type == "number")' "$tmp/created.json")
 fi
 if ! [[ "$release_id" =~ ^[0-9]+$ ]]; then
@@ -85,12 +99,12 @@ fi
 echo "Using release ID $release_id"
 asset_api="repos/$repo/releases/$release_id"
 gh api "$asset_api" > "$tmp/release.json"
-if [ "$mode" = beta ]; then
+if [ "$mode" != alpha ]; then
     # Verify both the real tag and the selected draft identity before uploading.
     test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
     jq -e --arg tag "$tag" --arg title "$title" --arg source "Source: $target" \
         --arg validation "Validation: https://github.com/$repo/actions/runs/${GITHUB_RUN_ID:?}" \
-        '.prerelease == true and (.tag_name == $tag or (.draft == true and .name == $title and
+        --argjson pre "$pre" '.prerelease == $pre and (.tag_name == $tag or (.draft == true and .name == $title and
           ((.tag_name // "") | startswith("untagged-")) and
           ((.body // "") | split("\n") | index($source) != null) and
           ((.body // "") | split("\n") | index($validation) != null)))' "$tmp/release.json" >/dev/null
@@ -118,15 +132,15 @@ for file in "$iso" SHA256SUMS; do
         '.assets | any(.name == $name and .state == "uploaded" and .size == $size and .digest == $digest)' >/dev/null
 done
 
-if [ "$mode" = beta ]; then
+if [ "$mode" != alpha ]; then
     # Assign the final tag and publish the exact numeric release; skip on retry.
     test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
     gh api "$asset_api" > "$tmp/release.json"
     if jq -e '.draft == true' "$tmp/release.json" >/dev/null; then
         gh api --method PATCH "$asset_api" -f tag_name="$tag" -f target_commitish="$target" \
-            -F draft=false -F prerelease=true -f make_latest=false >/dev/null
+            -F draft=false -F prerelease="$pre" -f make_latest="$latest" >/dev/null
     fi
 fi
 test "$(gh api "repos/$repo/git/ref/tags/$tag" --jq .object.sha)" = "$target"
-gh api "$asset_api" | jq -e --arg tag "$tag" '.draft == false and .prerelease == true and .tag_name == $tag' >/dev/null
+gh api "$asset_api" | jq -e --arg tag "$tag" --argjson pre "$pre" '.draft == false and .prerelease == $pre and .tag_name == $tag' >/dev/null
 echo "Published verified assets: https://github.com/$repo/releases/tag/$tag"

@@ -110,7 +110,7 @@ jobs:
           for marker in sorted(required):
               print(marker.decode(), "OK" if marker in lines else "MISSING")
           if missing:
-              raise SystemExit("Missing required Beta diagnostics")
+              raise SystemExit("Missing required Genesis diagnostics")
           PY
           fi
       - name: Check installed accounts on the powered-off VM
@@ -128,10 +128,14 @@ jobs:
           path: evidence/
           retention-days: 7
 
+  packages:
+    if: github.ref == 'refs/heads/genesis/evolution' && github.event_name == 'push' && github.event.head_commit.message == 'Release ARIA OS 1.0.0 Stable from tested Genesis Evolution'
+    uses: ./.github/workflows/aria-packages.yml
+
   release:
-    name: Publish verified Beta ISO
-    needs: [build, boot]
-    if: github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.boot.result == 'success'
+    name: Publish verified 1.0.0 Stable ISO
+    needs: [build, boot, packages]
+    if: github.ref == 'refs/heads/genesis/evolution' && github.event_name == 'push' && github.event.head_commit.message == 'Release ARIA OS 1.0.0 Stable from tested Genesis Evolution'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -148,4 +152,18 @@ jobs:
       - name: Publish ISO and SHA256SUMS directly to Releases
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/publish-release.sh beta dist
+        run: bash scripts/publish-release.sh stable dist
+
+      - name: Check published downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for delay in 2 10 30; do
+            sleep "$delay"
+            if gh release download v1.0.0 --dir verified --clobber -p 'ARIA-OS-Genesis-amd64.iso' -p SHA256SUMS && cmp dist/SHA256SUMS verified/SHA256SUMS && (cd verified && sha256sum -c SHA256SUMS); then
+              echo "Stable downloads verified"
+              exit 0
+            fi
+          done
+          exit 1
