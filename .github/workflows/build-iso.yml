@@ -129,13 +129,13 @@ jobs:
           retention-days: 7
 
   packages:
-    if: github.ref == 'refs/heads/genesis/evolution' && github.event_name == 'push' && github.event.head_commit.message == 'Release ARIA OS 1.0.0 Stable from tested Genesis Evolution'
+    if: github.ref == 'refs/heads/genesis/stable-1.0.1' && github.event_name == 'push' && github.event.head_commit.message == 'Release ARIA OS 1.0.1 Stable with Plymouth boot logo'
     uses: ./.github/workflows/aria-packages.yml
 
   release:
-    name: Publish verified 1.0.0 Stable ISO
+    name: Publish verified 1.0.1 Stable ISO
     needs: [build, boot, packages]
-    if: github.ref == 'refs/heads/genesis/evolution' && github.event_name == 'push' && github.event.head_commit.message == 'Release ARIA OS 1.0.0 Stable from tested Genesis Evolution'
+    if: github.ref == 'refs/heads/genesis/stable-1.0.1' && github.event_name == 'push' && github.event.head_commit.message == 'Release ARIA OS 1.0.1 Stable with Plymouth boot logo'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -161,7 +161,7 @@ jobs:
           set -euo pipefail
           for delay in 2 10 30; do
             sleep "$delay"
-            if gh release download v1.0.0 --dir verified --clobber -p 'ARIA-OS-Genesis-amd64.iso' -p SHA256SUMS && cmp dist/SHA256SUMS verified/SHA256SUMS && (cd verified && sha256sum -c SHA256SUMS); then
+            if gh release download v1.0.1 --dir verified --clobber -p 'ARIA-OS-Genesis-amd64.iso' -p SHA256SUMS && cmp dist/SHA256SUMS verified/SHA256SUMS && (cd verified && sha256sum -c SHA256SUMS); then
               echo "Stable downloads verified"
               exit 0
             fi

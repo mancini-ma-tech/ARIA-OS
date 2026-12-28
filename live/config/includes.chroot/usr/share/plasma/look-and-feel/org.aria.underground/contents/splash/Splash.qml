@@ -21,7 +21,7 @@ Rectangle {
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: "G E N E S I S    /    1.0.0   S T A B L E"
+            text: "G E N E S I S    /    1.0.1   S T A B L E"
             color: "#baa2dc"
             font.pixelSize: 12
         }

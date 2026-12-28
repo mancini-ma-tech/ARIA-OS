@@ -13,5 +13,5 @@ lb config noauto \
     --iso-application "ARIA OS Genesis" \
     --iso-publisher "ARIA OS Project" \
     --iso-volume "ARIA_GENESIS" \
-    --bootappend-live "boot=live components hostname=aria username=aria locales=it_IT.UTF-8 keyboard-layouts=it timezone=Europe/Rome" \
+    --bootappend-live "boot=live components quiet splash hostname=aria username=aria locales=it_IT.UTF-8 keyboard-layouts=it timezone=Europe/Rome" \
     "$@"

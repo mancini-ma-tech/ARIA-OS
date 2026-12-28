@@ -18,10 +18,10 @@ pre=true
 latest=false
 label="0.2.0 Beta"
 if [ "$mode" = stable ]; then
-    test "${GITHUB_REF:?}" = refs/heads/genesis/evolution
-    tag=v1.0.0
+    test "${GITHUB_REF:?}" = refs/heads/genesis/stable-1.0.1
+    tag=v1.0.1
     target=${GITHUB_SHA:?}
-    label="1.0.0 Stable"
+    label="1.0.1 Stable"
     title="ARIA OS $label · Genesis Underground"
     pre=false
     latest=true
@@ -71,7 +71,7 @@ if [ "$mode" != alpha ] && [ -z "$release_id" ]; then
 # Genesis Underground · $label
 
 Debian 13, KDE Plasma Wayland, Chromium, ARIA Center, Store and Update.
-Includes a hardware report tool, zram and a custom boot appearance.
+Includes a hardware report tool, zram and the ARIA Underground Plymouth boot logo on Live and installed systems.
 
 The exact ISO below passed the workflow's checksum, UEFI Live desktop,
 Calamares installation to a disposable virtual disk, installed login and account tests.

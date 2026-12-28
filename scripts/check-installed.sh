@@ -23,5 +23,5 @@ test "$result" = "$(printf 'true\ntrue\ntrue\ntrue')"
 echo 'ARIA desktop tools and zram configuration present.' >> evidence/installed-accounts.txt
 
 sudo env LIBGUESTFS_BACKEND=direct guestfish --ro --format=qcow2 -a blank.qcow2 -i cat /usr/lib/os-release > "$RUNNER_TEMP/installed-version"
-grep -Fx 'PRETTY_NAME="ARIA OS 1.0.0 Stable Genesis"' "$RUNNER_TEMP/installed-version"
-grep -Fx 'VERSION_ID="1.0.0"' "$RUNNER_TEMP/installed-version"
+grep -Fx 'PRETTY_NAME="ARIA OS 1.0.1 Stable Genesis"' "$RUNNER_TEMP/installed-version"
+grep -Fx 'VERSION_ID="1.0.1"' "$RUNNER_TEMP/installed-version"
