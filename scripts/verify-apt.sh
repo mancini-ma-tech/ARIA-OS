@@ -13,8 +13,9 @@ fetch() {
 }
 fetch aria-archive-keyring.gpg
 fetch InRelease
-gpgv --keyring "$work/aria-archive-keyring.gpg" --status-fd 1 \
-  --output Release InRelease > status
+gpg --no-options --batch --homedir "$work" --no-default-keyring \
+  --keyring "$work/aria-archive-keyring.gpg" --status-fd 1 \
+  --output Release --verify InRelease > status
 grep -Fq "[GNUPG:] VALIDSIG $signer " status
 grep -Fxq 'Origin: ARIA OS' Release
 fetch Packages.gz
