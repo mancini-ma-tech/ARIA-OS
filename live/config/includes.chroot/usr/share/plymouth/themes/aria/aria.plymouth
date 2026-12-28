@@ -1,0 +1,17 @@
+[Plymouth Theme]
+Name=ARIA Underground
+Description=Genesis boot splash
+ModuleName=two-step
+
+[two-step]
+ImageDir=/usr/share/plymouth/themes/aria
+HorizontalAlignment=.5
+VerticalAlignment=.75
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.45
+BackgroundStartColor=0x100B19
+BackgroundEndColor=0x07060B
+MessageBelowAnimation=true
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.75
+Transition=none

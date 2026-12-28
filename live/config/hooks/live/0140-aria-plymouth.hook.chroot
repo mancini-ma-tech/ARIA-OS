@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+themes=/usr/share/plymouth/themes
+# Reuse Debian's spinner and password dialogue assets without editing its theme.
+cp -L "$themes"/spinner/*.png "$themes/aria/"
+rm -f "$themes/aria/watermark.png"
+rsvg-convert -w 144 -h 144 -o "$themes/aria/watermark.png" \
+    /usr/share/icons/hicolor/scalable/apps/aria-underground.svg
+test -s "$themes/aria/watermark.png"
+plymouth-set-default-theme aria
+test "$(plymouth-set-default-theme)" = aria
+update-initramfs -u -k all
+for image in /boot/initrd.img-*; do
+    lsinitramfs "$image" | grep -Fx 'usr/share/plymouth/themes/aria/watermark.png'
+done
