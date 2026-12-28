@@ -2,6 +2,7 @@
 # Exercise signed APT upgrades without changing the host's sources or packages.
 set -euo pipefail
 export LC_ALL=C
+verifier="$PWD/scripts/verify-apt.sh"
 builder="$PWD/scripts/build-apt.sh"
 work=$(mktemp -d)
 export GNUPGHOME="$work/gnupg"
@@ -38,6 +39,19 @@ if ARIA_APT_PASSPHRASE=wrong bash "$builder" candidate.deb rejected "$key"; then
 fi
 gpgconf --kill gpg-agent
 bash "$builder" candidate.deb repo "$key"
+# Exercise the published archive verifier with the ephemeral CI signing subkey.
+subkey=$(gpg --with-colons --list-keys "$key" | awk -F: '$1=="fpr" && ++n==2 {print $10}')
+[[ $subkey =~ ^[0-9A-F]{40}$ ]]
+export ARIA_TEST_REPO="$work/repo"
+sed -e "s/^signer=.*/signer=$subkey/" \
+    -e '/^fetch() {/,/^}/c fetch() { cp "$ARIA_TEST_REPO/$1" .; }' \
+    "$verifier" > verify-local.sh
+bash verify-local.sh
+sed 's/^signer=.*/signer=0000000000000000000000000000000000000000/' verify-local.sh > wrong-key.sh
+if bash wrong-key.sh; then
+  echo 'Unexpected signer accepted' >&2
+  exit 1
+fi
 cp repo/aria-archive-keyring.gpg key.gpg
 echo "deb [signed-by=$work/key.gpg] file:$work/repo ./" > test.list
 cat > apt.conf <<EOF
