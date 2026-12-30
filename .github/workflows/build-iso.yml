@@ -39,9 +39,18 @@ jobs:
           grep -Fx "$expected  $iso" SHA256SUMS || { echo "::error::Release checksum mismatch"; exit 1; }
           printf '%s  %s\n' "$expected" "$iso" | sha256sum -c -
           echo "Verified $iso v1.0.1 (1903263744 bytes, SHA256 $expected)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.event.head_commit.message, '[vm-only]')
+        with:
+          name: verified-stable
+          path: |
+            ARIA-OS-Genesis-amd64.iso
+            SHA256SUMS
+          compression-level: 0
+          retention-days: 1
 
   build:
-    if: ${{ !(github.ref == 'refs/heads/genesis/test-lab' && github.event_name == 'push' && startsWith(github.event.head_commit.message, '[iso-only]')) && !(github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')) }}
+    if: ${{ !(github.ref == 'refs/heads/genesis/test-lab' && github.event_name == 'push' && (startsWith(github.event.head_commit.message, '[iso-only]') || startsWith(github.event.head_commit.message, '[vm-only]'))) && !(github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
@@ -87,8 +96,8 @@ jobs:
           compression-level: 0
 
   boot:
-    needs: build
-    if: always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')))
+    needs: [build, validate-release-iso]
+    if: always() && !cancelled() && (needs.build.result == 'success' || (needs.build.result == 'skipped' && github.ref == 'refs/heads/genesis/test-lab' && startsWith(github.event.head_commit.message, '[vm-only]') && needs.validate-release-iso.result == 'success') || (needs.build.result == 'skipped' && github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')))
     runs-on: ubuntu-24.04
     timeout-minutes: 100
     steps:
@@ -96,7 +105,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Retest the verified Alpha ISO on harness-only pushes
-        if: needs.build.result == 'skipped'
+        if: needs.build.result == 'skipped' && github.ref == 'refs/heads/genesis/alpha'
         uses: actions/download-artifact@v4
         with:
           name: ARIA-OS-Genesis-amd64
@@ -107,6 +116,11 @@ jobs:
         if: needs.build.result == 'success'
         with:
           name: ARIA-OS-Genesis-amd64
+          path: dist
+      - uses: actions/download-artifact@v4
+        if: needs.build.result == 'skipped' && github.ref == 'refs/heads/genesis/test-lab'
+        with:
+          name: verified-stable
           path: dist
       - name: Verify current ISO
         working-directory: dist
@@ -123,7 +137,7 @@ jobs:
           fi
           python3 scripts/test_installer_vm.py
           python3 scripts/validate-uefi.py --install
-          if [ "${{ needs.build.result }}" = success ]; then
+          if [ "${{ needs.build.result }}" = success ] || [ "$GITHUB_REF" = refs/heads/genesis/test-lab ]; then
             python3 - <<'PY'
           from pathlib import Path
           lines = set(Path("evidence/serial.log").read_bytes().splitlines())
@@ -138,11 +152,17 @@ jobs:
       - name: Check installed accounts on the powered-off VM
         run: |
           sudo apt-get install -y --no-install-recommends libguestfs-tools linux-image-generic
-          if [ "${{ needs.build.result }}" = success ]; then
+          if [ "${{ needs.build.result }}" = success ] || [ "$GITHUB_REF" = refs/heads/genesis/test-lab ]; then
             bash scripts/check-installed.sh
           else
             bash scripts/check-installed-legacy.sh
           fi
+      - name: Check installed root filesystem entry
+        if: github.ref == 'refs/heads/genesis/test-lab'
+        run: |
+          sudo env LIBGUESTFS_BACKEND=direct guestfish --ro --format=qcow2 -a blank.qcow2 -i cat /etc/fstab > "$RUNNER_TEMP/installed-fstab"
+          awk '!/^[[:space:]]*#/ && $2 == "/" { n++; if (NF < 4 || $1 == "none" || $3 ~ /^(overlay|squashfs|tmpfs)$/) bad=1 } END { exit (n != 1 || bad) }' "$RUNNER_TEMP/installed-fstab"
+          echo "Installed root entry verified" >> evidence/installed-accounts.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
