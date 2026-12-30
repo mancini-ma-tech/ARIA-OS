@@ -18,8 +18,30 @@ permissions:
   actions: read
 
 jobs:
+  validate-release-iso:
+    if: github.ref == 'refs/heads/genesis/test-lab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Verify published Genesis v1.0.1 image
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          iso=ARIA-OS-Genesis-amd64.iso
+          expected=84591ac80caabfab1f9ad7fa15abc8698ed94438a783bd7ed74a36e15c9b0b26
+          gh release download v1.0.1 -p "$iso" -p SHA256SUMS
+          test "$(stat -c %s "$iso")" = 1903263744 || { echo "::error::Unexpected ISO size"; exit 1; }
+          grep -Fx "$expected  $iso" SHA256SUMS || { echo "::error::Release checksum mismatch"; exit 1; }
+          printf '%s  %s\n' "$expected" "$iso" | sha256sum -c -
+          echo "Verified $iso v1.0.1 (1903263744 bytes, SHA256 $expected)" >> "$GITHUB_STEP_SUMMARY"
+
   build:
-    if: ${{ !(github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')) }}
+    if: ${{ !(github.ref == 'refs/heads/genesis/test-lab' && github.event_name == 'push' && startsWith(github.event.head_commit.message, '[iso-only]')) && !(github.ref == 'refs/heads/genesis/alpha' && startsWith(github.event.head_commit.message, '[vm-only]')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
 
